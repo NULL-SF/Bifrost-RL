@@ -40,7 +40,7 @@ flowchart TB
     G -->|"Two consecutive qualifying slow moves"| C
 ```
 
-The tree below describes the completed delivery. Checkpoints, datasets, the player, the report, and the zip are generated or prepared separately; their listing is not a claim that training has already run. `gen{gen:02d}` and `r{rnd:02d}` denote two-digit generation and round numbers, respectively (for example, `gen01` and `r01`).
+The tree below describes the completed delivery. Checkpoints, datasets, the player, and the report are generated or prepared separately; their listing is not a claim that training has already run. `gen{gen:02d}` and `r{rnd:02d}` denote two-digit generation and round numbers, respectively (for example, `gen01` and `r01`).
 
 ```text
 Bifrost-RL/
@@ -48,7 +48,6 @@ Bifrost-RL/
 ├── Team01_MCTS_ResNet_weights.npz          exact Stage 3 ResNet checkpoint
 ├── Team01_PVS_NNUE_weights.npz             exact Stage 1 CPU evaluator checkpoint
 ├── Report01.pdf                            final coursework report (upload as Team01.pdf if a portal requires that stem)
-├── train.zip                               packaged training directory
 └── train/
     ├── README.md
     ├── stage1_train_pvs.py           CPU self-play, evaluator training, selection
@@ -792,27 +791,19 @@ For an optional interactive human-vs-AI match against `Team00`, also place the o
 `PYTHONPATH=.:..:../.. python -O -B -c 'from Tablut import Tablut; from Team01 import Player; from Team00 import Player as Human; Tablut().play(Player(), Human())'`
 
 
-To package the training directory, run the exact zip command from a parent directory that contains `train/`. From the current `train/` directory, the subshell below creates a temporary staging parent inside the submission directory, places the zip at `train.zip`, and removes the staging copy:
+To package the full submission archive (`Team01.zip`) with `Team01.py`, both companion weight archives, `Report01.pdf`, and the complete `train/` directory at the archive root (so extracting into the same folder as `Tablut.py` works directly), run from `train/`:
 
 ```bash
 (
     set -euo pipefail
     cd ..
-    trap 'rm -rf .train_package' EXIT
-    rm -rf train.zip .train_package
-    mkdir -p .train_package
-    cp -a train .train_package/train
-    if (cd .train_package && zip -r ../train.zip train/) && unzip -tq train.zip; then
-        :
-    else
-        status=$?
-        rm -f train.zip
-        exit "$status"
-    fi
+    rm -f ../Team01.zip
+    zip -r ../Team01.zip Team01.py Team01_MCTS_ResNet_weights.npz Team01_PVS_NNUE_weights.npz Report01.pdf train/ -x "*/__pycache__/*" "*.pyc"
+    unzip -tq ../Team01.zip
 )
 ```
 
-Removing any previous `train.zip` and `.train_package` first prevents retaining deleted files or nesting a second `train/` directory after an interrupted run. The core packaging command is `zip -r ../train.zip train/`. Include the training sources and desired reproduction artifacts; prepare the final report with the actual completed experiment and audit results before uploading.
+Verify that `Team01.py` and both `.npz` companion weights sit directly at the archive root alongside `train/`, with no nested parent directory and no redundant `train.zip`. Prepare the final report with the actual completed experiment and audit results before uploading.
 
 
 ## 6. Troubleshooting and common pitfalls
