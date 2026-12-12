@@ -98,6 +98,8 @@ There are exactly 14 Python modules in `train/`. The primary report filename fol
 
 Fast CPU PVS-NNUE search supplies deep tactical supervision cheaply, giving the GPU ResNet useful policy and value estimates before expensive cold-start MCTS self-play. Stage 3 then learns from its own searches and outcomes without old teacher constraints, leaving room to surpass the teacher; the CPU engine remains a tactical guard and a fallback without a suitable GPU.
 
+Even **before** Stage 3 reinforcement learning begins, a purely distilled Stage 2 student can already outperform its Stage 1 CPU teacher through three complementary mechanisms: (1) **search amortization** — the student trains on the teacher's *post-search* Depth-8 moves, search scores, and final game outcomes rather than merely copying the static NNUE leaf evaluator, compressing multi-ply lookahead into a single forward pass; (2) **representational inductive bias** — the `10×128` convolutional backbone with KataGo global pooling models spatial sliding geometry and board-wide escape/encirclement interactions directly; and (3) **search on top of amortized estimates** — at play time, batched GPU MCTS (paired with the 3/4-ply CPU guards) searches further on top of the student's policy and WDL predictions. Whether a given distilled checkpoint exceeds the teacher is always verified empirically via equal-clock matches rather than assumed from training loss.
+
 Training advances from each candidate because rolling back after noisy, draw-heavy arena results can stall learning; champion selection remains separate. Uniform `sw=1.0` and search draw value `0.0` preserve calibration, whereas outcome-frequency reweighting or fixed draw penalties shift the learning target. Keeping a teacher Kullback–Leibler (KL) divergence penalty or parameter anchor in Stage 3 would constrain improvement toward the teacher's behavior. The GPU opening mix uses 50% initial positions and 50% legal two-ply starts because deep random four-ply starts inject less realistic noise. Lossless CSR archives accompany the flat training table because flat-only storage irreversibly discards trajectories and filtered moves.
 
 ### Start from scratch and preserve the evidence
@@ -108,7 +110,7 @@ Seeds, search budgets, hashes, configuration and checkpoints make the recipe rep
 
 ### Match the official game, including search history
 
-`Tablut.py` is the authority for legal moves and outcomes. The king escapes at any edge square. A second occurrence of a position, including the player to move, is a draw; a player without a legal move also draws. Capturing the king on the castle requires four attacking neighbors. Adjacent to the castle, capture requires the other three sides, with the castle providing the fourth side. Away from that region the ordinary capture rules apply.
+`Tablut.py` is the authority for legal moves and outcomes. The king escapes at any edge square. A second occurrence of a position, including the player to move, is a draw; a player without a legal move also draws; reducing attackers below two wins for the defender. Capturing the king on the castle requires four attacking neighbors; adjacent to the castle, capture requires the other three sides, with the empty castle (`X`) providing the fourth side; away from that region, two opposite attackers capture the king. Any piece (including the king) may pass through the empty central castle (`(4, 4)`), but no piece — not even the king after leaving — may land on it. The empty castle is hostile to both sides for ordinary sandwich captures; furthermore, when the king occupies the castle and is surrounded by three attackers, an attacker moving opposite the castle captures a defender sandwiched against the king in the castle (`Tablut.py:84–92`).
 
 Principal Variation Search (PVS) is a CPU tree-search method that examines the most promising continuation first, then tests alternatives with narrow score bounds to avoid unnecessary work. A transposition table caches positions reached through different move orders. A repeated-position draw depends on the path used to reach a board, so board identity alone cannot safely cache that result. The search tracks path history and repetition-tainted results, preventing a draw seen on one path from contaminating another path's cached score.
 
@@ -145,10 +147,14 @@ All deployment weights are ordinary NumPy arrays loaded with `allow_pickle=False
 
 | Design choice | Alternative considered / rejected | Selection basis (under its evaluated test conditions) |
 |---|---|---|
+| Batched in-tree GPU MCTS (`batch=32`) with CPU guards & fallback | Keeping CPU PVS as the primary search with GPU used only for root move ordering or root evaluation | Root-only GPU assistance acts solely at ply 0 and leaves interior alpha-beta nodes reliant on the small CPU evaluator; batched in-tree leaf collection continuously feeds 32 interior leaves per GPU call so the 3.16M-parameter ResNet guides policy and value throughout the search tree. Development match comparisons under their evaluated time controls favored batched in-tree MCTS over root-only GPU assistance (without claiming root assistance can never benefit PVS in other regimes). |
 | Uniform legal 2-ply openings in Stage 3 (50% standard / 50% 2-ply) | Policy-network opening generation from the distilled model | Distilled priors concentrated on narrow lines and under-covered the opening tree; uniform legal 2-ply covers ~97.6% of the 550 D4-unique 2-ply starts without deep random-opening noise. |
 | `10×128` ResNet + KataGo global pooling (blocks 3 & 7) | Wider/deeper ResNet variants, local-only CNNs, or Transformers | Evaluated jointly on fixed-clock playing strength and batched inference speed; `10×128` preserves high `batch=32`/`G=256` FP16 + CUDA Graph throughput while adding global escape-ray visibility. |
 | Direct virtual-loss batching (`batch=32`) | Extra within-batch leaf deduplication | Bookkeeping and synchronization overhead did not justify collision savings at `batch=32`; direct virtual-loss collection kept GPU utilization higher. |
 | Two-bucket `96→32→1` NNUE + selective PVS pruning | Larger CPU networks or unpruned search additions | Retained only components that improved combined search strength per unit node/latency cost in head-to-head ablations (ablation results apply to their evaluated time controls). |
+| Fresh MCTS tree per move (`node_top = 1`, `edge_top = 0`) | Cross-move MCTS subtree reuse | Rebuilding the search tree each move guarantees exact repetition-history paths (`hist_u64`/`path_u64`) without risking stale repetition-contaminated cached subtrees across move orders. |
+| Fixed full simulation budget (`1,024` sims/move) in Stage 3 self-play | KataGo Playout Cap Randomization (PCR) | Omitted as a schedule and engineering-simplicity trade-off to keep synchronous `G=256` batched GPU self-play and uniform training targets simple (not claimed to be ineffective or harmful in Tablut). |
+| Unpruned top-16 raw root visit distribution as policy target | KataGo inverse-PUCT Policy Target Pruning | Omitted as a schedule and implementation-risk trade-off (not claimed to be harmful in Tablut). Note that the `< 2%` per-action probability mask applies strictly to played-move selection and is a separate mechanism from inverse-PUCT policy target pruning. |
 
 | Failure mode / bug diagnosed in development | Concrete root cause and final code fix |
 |---|---|
@@ -274,7 +280,7 @@ The network has ten residual blocks with 128 channels (`10×128`). KataGo-style 
 
 **Exact architecture (`resnet.py`).** A 3×3 convolution + batch normalization (BN) + ReLU stem feeds ten 128-channel residual blocks. Each block uses 3×3 convolution + BN + ReLU, then 3×3 convolution + BN, residual addition and ReLU. Only zero-based blocks 3 and 7 pool the first 32 channels: board-wide mean and max concatenate into 64 values, projected `64 -> 128` and broadcast back into the block. The policy head uses 1×1 convolutions `128 -> 64 -> 32` (BN/ReLU after the first), yielding `32 × 81 = 2,592` logits. The value head uses spatial 1×1 convolution `128 -> 16` with BN/ReLU, flattens to 1296, then computes `1296 -> 128 -> 3` with ReLU after the hidden layer. WDL logits are ordered `[Attacker, Draw, Defender]`.
 
-**Targets and optimization (`stage2_train_resnet.py`).** In CPU score units, set `p = sigmoid(clip(q_att/520, -20, 20))`, `d = 0.16 * exp(-(q_att/380)^2)` and `wdl_q = [p*(1-d), d, (1-p)*(1-d)]`. Blend with the one-hot outcome as `(1-lam)*wdl_q + lam*wdl_outcome`, then normalize; Stage 2 blend coefficients appear below. Reserve 10% of D4 classes for validation, pinning the initial class to training. Use random D4 augmentation, `channels_last` memory format, TF32 + PyTorch AMP (`GradScaler("cuda")`), batch 512, AdamW `lr=1.5e-3`, `weight_decay=2e-4`, cosine minimum LR `3e-5`, gradient-norm clip `2.0`, and uniform `sw=1.0`. Training loss is `WDL_CE + 0.65 * policy_CE`, where CE means cross-entropy. Run all 50 epochs and select the minimum `val_bce + 0.30 * pol_ce`; validation BCE compares scalar `P(Attacker) + 0.5*P(Draw)` against the corresponding scalar target.
+**Targets and optimization (`stage2_train_resnet.py`).** In CPU score units, set `p = sigmoid(clip(q_att/520, -20, 20))`, `d = 0.16 * exp(-(q_att/380)^2)` and `wdl_q = [p*(1-d), d, (1-p)*(1-d)]`. Blend with the one-hot outcome as `(1-lam)*wdl_q + lam*wdl_outcome`, then normalize; Stage 2 blend coefficients appear below. Reserve 10% of D4 classes for validation, pinning the initial class to training. Stage 2b sets `torch.backends.cudnn.benchmark = True`, keeps the default contiguous NCHW tensor layout (no `channels_last`), and does not explicitly toggle `allow_tf32` (TF32 behavior follows PyTorch's defaults; explicit TF32 and `channels_last` are configured in Stage 3's `mcts_trainer.py`). Training uses random D4 augmentation, GPU-resident FP16 input features with PyTorch AMP (`GradScaler("cuda")`), batch 512, AdamW `lr=1.5e-3`, `weight_decay=2e-4`, cosine minimum LR `3e-5`, gradient-norm clip `2.0`, and uniform `sw=1.0`. Training loss is `WDL_CE + 0.65 * policy_CE`, where CE means cross-entropy. Run all 50 epochs and select the minimum `val_bce + 0.30 * pol_ce`; validation BCE compares scalar `P(Attacker) + 0.5*P(Draw)` against the corresponding scalar target.
 
 Export stores multidimensional float tensors in FP16 and one-dimensional biases/BN statistics in FP32. Before publication, reload the archive and compare up to 64 validation rows: all outputs must be finite, with maximum policy-logit difference `<= 0.25` and value-logit difference `<= 0.05`.
 
@@ -350,7 +356,7 @@ Run `stage4_export.py` with both selected checkpoints. Convolution plus Batch No
 - **GPU MCTS stopping and emergency rules (`Team01.py`):** Immediate 1-ply wins are checked first. If `remaining_budget <= 0.02s`, the GPU path returns `first_legal_mv` directly with zero neural evaluations. Otherwise it sets `hard_deadline = min(t0 + hard_time, t0 + max(0.0, rem - 0.005))` (a `5 ms` hard-clock reserve), `is_emergency = (hard_time <= stop_margin_s + 0.005) or (rem <= 1.2)`, and `est_batch_s = max(full_batch_s, 1.5 * gpu_batch_ms / 1000.0, 0.001)` plus `fin_reserve_s = 0.002`. Before root inference, if `now + est_batch_s + fin_reserve_s >= hard_deadline`, the GPU path skips root inference and returns `first_legal_mv` directly (it does **not** fall back to depth-1 CPU search). Inside the batched search loop, search stops early if the tree nears capacity (`node_top >= 262144 - B - 4` or `edge_top >= 8388608 - 150 * B`), in emergency mode if `now + est_batch_s + fin_reserve_s >= hard_deadline` or `(n_sims > 0 and now >= soft_deadline)`, and in normal mode at `hard_deadline - stop_margin_s`, or once `now >= soft_deadline` when `ne < 2`, `n_sims < 256`, `top1_visits >= 1.45 * top2_visits`, or `now >= t0 + 1.35 * soft_time`.
 - **CPU PVS-NNUE low-clock depth limits and early stopping (`pvs_engine.py` / `Team01.py`):** The CPU path computes `legal_fallback_packed` (which catches immediate 1-ply wins) first; if `remaining_budget <= 0.02s`, it returns that fallback immediately. Above `0.02s`, iterative deepening caps `max_depth` by remaining budget: `1` (`rem <= 0.30s`), `2` (`<= 1.2s`), `6` (`<= 3.5s`), and `18` (`> 3.5s`). Before starting `depth >= 2`, it breaks if `now >= hard_deadline - 0.006`. Completed iterations stop immediately on `best_score >= MATE_BOUND` (or abort); if `depth >= 4` and score drops by `> 250 cp`, `soft_time` extends to `min(soft_time * 1.5, hard_time * 0.90)`; otherwise search stops early if `depth >= 5` with unchanged best move after `0.55 * soft_time`, or if `depth >= 3` after `0.72 * soft_time`. The 120-ms arenas and full-clock evaluation harness configure their test budgets explicitly; the `56.5s` default describes deployment.
 
-The two companions are exact, un-nested byte-for-byte copies of the supplied `--weights` ResNet checkpoint and `--cpu-weights` CPU evaluator checkpoint. Stage 4 verifies byte and full SHA-256 parity directly against those inputs, without reading earlier stages' JSON. After all five gates pass, Stage 4 atomically installs the three player/weight artifacts together with `stage4_audit.json` in one rollback-protected installation pass, with rollback on catchable replacement exceptions. By default, `--out-json` is `outputs/stage4/stage4_audit.json`. Runtime loading uses `allow_pickle=False` without hardcoded checkpoint hashes. ResNet archives enforce exact keys, real floating finite parameter/stat tensors, and integer `num_batches_tracked` counters of shape `()` or `(1,)`, matching both PyTorch `state_dict()` and `TablutResNet.export_fp16_npz()` seamlessly. PVS archives enforce the allowed Stage 1 key set (rejecting unexpected extra keys), real numeric weight and string metadata dtypes, exact tensor shapes, and finite numeric values. Any compatible Stage 1 / Stage 3 checkpoint can be loaded directly for comparison. Lookup uses the player's `__file__` directory and filename stem, so startup works from any working directory. Rename all three together, for example to `Team05.py`, `Team05_MCTS_ResNet_weights.npz`, and `Team05_PVS_NNUE_weights.npz`.
+The two companions are exact, un-nested byte-for-byte copies of the supplied `--weights` ResNet checkpoint and `--cpu-weights` CPU evaluator checkpoint. Stage 4 verifies byte and full SHA-256 parity directly against those inputs, without reading earlier stages' JSON. After all five gates pass, Stage 4 atomically installs the three player/weight artifacts together with `stage4_audit.json` in one rollback-protected installation pass, with rollback on catchable replacement exceptions. By default, `--out-json` is `outputs/stage4/stage4_audit.json`. Runtime loading uses `allow_pickle=False` without hardcoded checkpoint hashes. ResNet archives enforce exact keys, real floating finite parameter/stat tensors, and integer `num_batches_tracked` counters of shape `()` or `(1,)`, matching both PyTorch `state_dict()` and `TablutResNet.export_fp16_npz()` seamlessly. PVS archives enforce the allowed Stage 1 key set (rejecting unexpected extra keys), real numeric weight and string metadata dtypes, exact tensor shapes, and finite numeric values. Any compatible Stage 1 / Stage 3 checkpoint can be loaded directly for comparison by passing explicit `weights_path` (CPU PVS-NNUE archive) and `resnet_weights_path` (ResNet archive) arguments to `Player(...)` (see the checkpoint-comparison snippet in [Local matches and packaging](#local-matches-and-packaging)). Lookup uses the player's `__file__` directory and filename stem, so startup works from any working directory. Rename all three together, for example to `Team05.py`, `Team05_MCTS_ResNet_weights.npz`, and `Team05_PVS_NNUE_weights.npz`.
 
 Stage 1 and Stage 3 record 16-hex-character SHA-256 prefixes for checkpoint tracking and resume; Stage 3 CPU-routing provenance records a full 64-character SHA-256. Stage 2a, Stage 2b, and Stage 4 record full 64-character SHA-256 digests.
 
@@ -411,9 +417,11 @@ Because this repository already bundles the completed `outputs/stage{1,2,3,4}` a
 
 1. **Reuse delivered outputs (no retraining):** Inspect `outputs/stage1/stage1_results.json`, `outputs/stage2/stage2_distill_meta.json`, `outputs/stage2/stage2_MCTS_ResNet_results.json`, `outputs/stage3/stage3_results.json`, and `outputs/stage4/stage4_audit.json`, or run the [local match commands](#local-matches-and-packaging) directly against `../Team01.py`.
 2. **Resume or verify in place (using `outputs/stage*`):** Running Stage 1 or Stage 3 against the existing `outputs/stage1` or `outputs/stage3` directory automatically enters the checkpoint-resume branch: it verifies **every committed checkpoint** and loads/validates the **replay pools required for resume** (Stage 1 loads the latest three committed pools; Stage 3 loads the latest two committed pools so that, together with the newly generated round pool, they form the three-round training window). On a converged run, training is skipped and the official 60.0-s 5-finalist round-robin runs immediately. Use `>>` so existing logs are preserved.
-3. **True fresh run from scratch (preserving delivered artifacts):** Point all four stages to a new root directory (for example `RUN_ROOT=outputs_fresh`) and a separate export path (for example `../Team01_fresh.py`) so none of the delivered checkpoints or results are overwritten or resumed:
+3. **True fresh run from scratch (preserving delivered artifacts):** Starting from the repository root (`Bifrost-RL/`), activate `jc4004_eval` and enter `train/` (if you are already inside `train/`, activate `jc4004_eval` and skip `cd train`). Point all four stages to a new root directory (for example `RUN_ROOT=outputs_fresh`) and a separate export path (for example `../Team01_fresh.py`) so none of the delivered checkpoints or results are overwritten or resumed:
 
 ```bash
+conda activate jc4004_eval
+cd train
 (set -euo pipefail
 RUN_ROOT=outputs_fresh
 mkdir -p "$RUN_ROOT/stage1" "$RUN_ROOT/stage2" "$RUN_ROOT/stage3" "$RUN_ROOT/stage4"
@@ -541,7 +549,7 @@ test -f "$CPU"
 
 1. **Working directory and environment:** run the shared setup above; remain in `train/`.
 2. **Hardware and GPU selection:** CPU only. Optional supported `--n-workers` defaults to 16; this script has no `--fc-workers` option. In a new shell, reconstruct `$CPU` using the Stage 1 extraction block.
-3. **Fresh-start command:**
+3. **Fresh-start command** *(for a separate clean run preserving delivered outputs, replace `outputs/stage2` with `outputs_fresh/stage2` and ensure `$CPU` points into `outputs_fresh/stage1/`)*:
 
 ```bash
 CUDA_VISIBLE_DEVICES="" python -O -B -u stage2_distill.py --weights "$CPU" --out-dir outputs/stage2 > outputs/stage2/stage2_distill.log 2>&1
@@ -565,7 +573,7 @@ CUDA_VISIBLE_DEVICES="" python -O -B -u stage2_distill.py --weights "$CPU" --out
 
 1. **Working directory and environment:** run the shared setup above; remain in `train/`.
 2. **Hardware and GPU selection:** One selected CUDA GPU. Neither `--n-workers` nor `--fc-workers` is supported.
-3. **Fresh-start command:**
+3. **Fresh-start command** *(for a separate clean run preserving delivered outputs, replace `outputs/stage2` with `outputs_fresh/stage2`)*:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python -O -B -u stage2_train_resnet.py --data-npz outputs/stage2/stage2_policy_dataset.npz --out-dir outputs/stage2 > outputs/stage2/stage2_resnet.log 2>&1
@@ -589,7 +597,7 @@ CUDA_VISIBLE_DEVICES=0 python -O -B -u stage2_train_resnet.py --data-npz outputs
 
 1. **Working directory and environment:** run the shared setup above; remain in `train/`.
 2. **Hardware and GPU selection:** One selected CUDA GPU plus CPU search. Neither `--n-workers` nor `--fc-workers` is supported. In a new shell, reconstruct `$CPU` using the Stage 1 extraction block. Stage 3 defaults `NUMBA_NUM_THREADS` to `min(8, max(1, cpu_count // 2))` to avoid OpenMP barrier contention on shared multi-core hosts without TBB; override it via the `NUMBA_NUM_THREADS` environment variable within the host CPU count.
-3. **Launch command (empty `outputs/stage3` starts from scratch; delivered `outputs/stage3` enters resume — use `--out-dir outputs_fresh/stage3` for a separate clean run):**
+3. **Launch command (empty `outputs/stage3` starts from scratch; delivered `outputs/stage3` enters resume — for a separate clean run preserving delivered outputs, replace `outputs/stage2` and `outputs/stage3` with `outputs_fresh/stage2` and `outputs_fresh/stage3` and use `$CPU` from `outputs_fresh/stage1/`):**
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python -O -B -u stage3_train_mcts.py --gen0-weights outputs/stage2/stage2_MCTS_ResNet_weights_pretrained.npz --cpu-weights "$CPU" --out-dir outputs/stage3 > outputs/stage3/stage3.log 2>&1
@@ -619,7 +627,7 @@ test -f "$RESNET"
 
 1. **Working directory and environment:** run the shared setup above; remain in `train/`.
 2. **Hardware and GPU selection:** One selected CUDA GPU for GPU gates, plus CPU verification. Neither `--n-workers` nor `--fc-workers` is supported. In a new shell, reconstruct both `$CPU` and `$RESNET` using the extraction blocks above.
-3. **Fresh-start command:**
+3. **Fresh-start command** *(for a separate clean run preserving delivered outputs, replace `outputs/stage4` with `outputs_fresh/stage4`, pass `--out-py ../Team01_fresh.py`, and ensure `$CPU`/`$RESNET` come from `outputs_fresh/`)*:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python -O -B -u stage4_export.py --weights "$RESNET" --cpu-weights "$CPU" --out-dir outputs/stage4 --out-py ../Team01.py > outputs/stage4/stage4.log 2>&1
@@ -726,6 +734,25 @@ from Tablut import Tablut
 from Team01 import Player
 Tablut().play(Player(), Player())
 Tablut().play(Player(), Player())
+PY
+```
+
+To compare any two compatible historical checkpoints directly with `Team01.Player` (without re-exporting), pass `weights_path` for the CPU PVS-NNUE archive and `resnet_weights_path` for the ResNet archive. For example, to play two side-swapped official-rule games comparing delivered Stage 3 `r10` versus `r11` sharing Stage 1 `gen13` CPU weights, run from `train/`:
+
+```bash
+python -O -B - <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path("..").resolve()))
+rules = next(p for p in (Path("."), Path(".."), Path("../..")) if (p / "Tablut.py").is_file())
+sys.path.insert(0, str(rules.resolve()))
+from Tablut import Tablut
+from Team01 import Player
+cpu = "outputs/stage1/stage1_PVS_NNUE_weights_gen13.npz"
+a = Player(weights_path=cpu, resnet_weights_path="outputs/stage3/stage3_MCTS_ResNet_weights_r10.npz")
+b = Player(weights_path=cpu, resnet_weights_path="outputs/stage3/stage3_MCTS_ResNet_weights_r11.npz")
+Tablut().play(a, b)
+Tablut().play(b, a)
 PY
 ```
 
