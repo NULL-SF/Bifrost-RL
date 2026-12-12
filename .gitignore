@@ -1,0 +1,12 @@
+# Python & OS caches
+__pycache__/
+*.py[cod]
+*$py.class
+.DS_Store
+Thumbs.db
+
+# Local coursework upload zip (272 MiB; the full uncompressed train/ directory is tracked directly)
+train.zip
+
+# Local report build source & figures (compiled PDF is tracked in Report01.pdf)
+Report01/

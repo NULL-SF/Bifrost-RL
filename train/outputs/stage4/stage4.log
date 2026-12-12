@@ -1,0 +1,18 @@
+[BUILD] Generated /home/kemove/ci/dev/exp_1024/submission_Team01/.stage4_04frr7ty/Team01.py (0.15 MB | weights=stage3_MCTS_ResNet_weights_r10.npz | R_min=2100.0 | S_abs_min=1500.0)
+[PASS 1/5] AST Import Whitelist & Forbidden API Scan: imports=['contextlib', 'io', 'math', 'numba', 'numpy', 'os', 'random', 'time', 'torch', 'torch.nn', 'torch.nn.functional'] | 0 forbidden APIs!
+[PASS isolated -O import]
+[PASS CPU weights] archive_sha256=f20f989963ad4000f67b6fb890456d434dd4b195993208c38026f34bfd78637d packed_sha256=777723bf7edc02d192c960d892638b19ee0e0fea889081d5b3475d7de4f6fa97 exact_array=True
+[PASS ResNet] exact archive and all state tensors; sha256=333f2571471b921aaf272a768db483fb1ee229734ce2cfbf53991bcffc3cb61e
+Repeated position found
+Repeated position found
+[PASS Gate 3] uncapped Standard-INIT and low-clock torture; faults=0 overruns=0
+[PASS Gate 4 routing] threshold boundary and two-slow-move failover
+Repeated position found
+[PASS Gate 4 CPU] uncapped Official 60.0s; faults=0 overruns=0
+Repeated position found
+[STRICT OFFICIAL GPU vs own CPU Standard-INIT] {'games': 2, 'decided': 2, 'W': 1, 'D': 1, 'L': 0, 'Tr': 0, 'pct': 75.0, 'peak_c': 42.89695785625372, 'peak_o': 44.7874492588453, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 59, 't_att': 42.89695785625372, 't_def': 44.7874492588453, 'candidate_seconds': 42.89695785625372, 'opponent_seconds': 44.7874492588453}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 32, 't_att': 24.512206858024, 't_def': 26.719961716094986, 'candidate_seconds': 26.719961716094986, 'opponent_seconds': 24.512206858024}]}
+Repeated position found
+Repeated position found
+[STRICT OFFICIAL GPU vs own CPU Paired-2ply] {'games': 8, 'decided': 8, 'W': 5, 'D': 2, 'L': 1, 'Tr': 0, 'pct': 75.0, 'peak_c': 46.061692822840996, 'peak_o': 48.761772304191254, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 61, 't_att': 39.75357063661795, 't_def': 41.990361942211166, 'candidate_seconds': 39.75357063661795, 'opponent_seconds': 41.990361942211166}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 14, 't_att': 10.765861704130657, 't_def': 11.697520061861724, 'candidate_seconds': 11.697520061861724, 'opponent_seconds': 10.765861704130657}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 57, 't_att': 38.851792777189985, 't_def': 44.718539402703755, 'candidate_seconds': 38.851792777189985, 'opponent_seconds': 44.718539402703755}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 53, 't_att': 32.06715561961755, 't_def': 39.43713473912794, 'candidate_seconds': 39.43713473912794, 'opponent_seconds': 32.06715561961755}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 75, 't_att': 46.061692822840996, 't_def': 48.761772304191254, 'candidate_seconds': 46.061692822840996, 'opponent_seconds': 48.761772304191254}, {'score': 1.0, 'winner': 'D', 'finished': True, 'plies': 48, 't_att': 40.2390939417528, 't_def': 32.072047207620926, 'candidate_seconds': 32.072047207620926, 'opponent_seconds': 40.2390939417528}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 57, 't_att': 38.80470917886123, 't_def': 42.44902416167315, 'candidate_seconds': 38.80470917886123, 'opponent_seconds': 42.44902416167315}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 30, 't_att': 25.979712062049657, 't_def': 24.202612353139557, 'candidate_seconds': 24.202612353139557, 'opponent_seconds': 25.979712062049657}]}
+[PASS Gate 5] Standard-INIT=2 games Paired-2ply=8 games; faults=0 overruns=0
+ALL 5 GATES PASSED: ../Team01.py

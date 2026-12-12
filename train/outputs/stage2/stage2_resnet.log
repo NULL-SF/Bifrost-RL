@@ -1,0 +1,41 @@
+=== STAGE 2: ZERO-LEAK FROM-SCRATCH GEN-0 SUPERVISED RESNET-10x128 (50 ep) ===
+[PASS] D4_POLICY_BIJECTION_TEST: 1296 orth moves x 8 sym = 0 errors | 500 real Tablut boards legal+plane equivariance = 0.000000 diff!
+  Zero-Leak D4 Split (3.4s): total=632,145 | D4_classes=630,293 | train=568,915 | val=63,230 | D4_overlap=0!
+  Outcome breakdown: A=264,059 D=215,569 Dr=113,301 Tr(oc=2)=39,216
+  Sample Weighting: uniform_unbiased_1.0 (Train A=237,712 D=193,974 Dr=101,889 Tr=35,340)
+  [Gen0-Clean ep  1/50] tr_v=0.6794 tr_p=2.7679 | val_bce=0.51026 sign=77.06% | pol_ce=2.3618 top1=32.78% top3=59.74% top5=71.16%
+  [Gen0-Clean ep  2/50] tr_v=0.6456 tr_p=2.1908 | val_bce=0.48205 sign=79.39% | pol_ce=2.1356 top1=36.78% top3=64.68% top5=75.99%
+  [Gen0-Clean ep  3/50] tr_v=0.6353 tr_p=2.0502 | val_bce=0.45691 sign=80.33% | pol_ce=2.0512 top1=38.52% top3=66.60% top5=77.74%
+  [Gen0-Clean ep  4/50] tr_v=0.6285 tr_p=1.9664 | val_bce=0.44919 sign=82.50% | pol_ce=1.9725 top1=40.36% top3=68.62% top5=79.50%
+  [Gen0-Clean ep  5/50] tr_v=0.6236 tr_p=1.9103 | val_bce=0.45157 sign=81.05% | pol_ce=1.9034 top1=41.67% top3=70.29% top5=81.06%
+  [Gen0-Clean ep  6/50] tr_v=0.6199 tr_p=1.8645 | val_bce=0.44660 sign=82.37% | pol_ce=1.8786 top1=42.36% top3=70.66% top5=81.36%
+  [Gen0-Clean ep  7/50] tr_v=0.6165 tr_p=1.8267 | val_bce=0.43721 sign=83.19% | pol_ce=1.8586 top1=42.62% top3=71.32% top5=82.00%
+  [Gen0-Clean ep  8/50] tr_v=0.6133 tr_p=1.7950 | val_bce=0.43937 sign=82.92% | pol_ce=1.8246 top1=43.32% top3=72.04% top5=82.54%
+  [Gen0-Clean ep  9/50] tr_v=0.6110 tr_p=1.7673 | val_bce=0.42972 sign=83.83% | pol_ce=1.8089 top1=43.72% top3=72.41% top5=82.76%
+  [Gen0-Clean ep 10/50] tr_v=0.6092 tr_p=1.7430 | val_bce=0.45271 sign=82.03% | pol_ce=1.7978 top1=43.91% top3=72.72% top5=83.22%
+  [Gen0-Clean ep 11/50] tr_v=0.6070 tr_p=1.7214 | val_bce=0.43354 sign=83.37% | pol_ce=1.7648 top1=44.87% top3=73.42% top5=83.82%
+  [Gen0-Clean ep 13/50] tr_v=0.6031 tr_p=1.6815 | val_bce=0.42683 sign=84.18% | pol_ce=1.7483 top1=45.09% top3=73.72% top5=84.04%
+  [Gen0-Clean ep 14/50] tr_v=0.6017 tr_p=1.6639 | val_bce=0.43242 sign=83.21% | pol_ce=1.7287 top1=45.70% top3=74.37% top5=84.41%
+  [Gen0-Clean ep 15/50] tr_v=0.5998 tr_p=1.6485 | val_bce=0.42592 sign=84.21% | pol_ce=1.7147 top1=46.18% top3=74.48% top5=84.71%
+  [Gen0-Clean ep 16/50] tr_v=0.5988 tr_p=1.6331 | val_bce=0.42394 sign=84.15% | pol_ce=1.7055 top1=46.22% top3=74.70% top5=84.79%
+  [Gen0-Clean ep 17/50] tr_v=0.5975 tr_p=1.6180 | val_bce=0.42536 sign=84.57% | pol_ce=1.6929 top1=46.50% top3=75.07% top5=84.98%
+  [Gen0-Clean ep 18/50] tr_v=0.5961 tr_p=1.6053 | val_bce=0.42516 sign=84.38% | pol_ce=1.6916 top1=46.76% top3=75.19% top5=85.16%
+  [Gen0-Clean ep 19/50] tr_v=0.5950 tr_p=1.5904 | val_bce=0.42154 sign=84.68% | pol_ce=1.6851 top1=46.74% top3=75.33% top5=85.28%
+  [Gen0-Clean ep 20/50] tr_v=0.5939 tr_p=1.5785 | val_bce=0.42229 sign=84.41% | pol_ce=1.6697 top1=47.29% top3=75.70% top5=85.66%
+  [Gen0-Clean ep 21/50] tr_v=0.5928 tr_p=1.5656 | val_bce=0.42031 sign=84.73% | pol_ce=1.6577 top1=47.29% top3=75.75% top5=85.88%
+  [Gen0-Clean ep 23/50] tr_v=0.5905 tr_p=1.5431 | val_bce=0.41979 sign=84.76% | pol_ce=1.6464 top1=47.73% top3=76.09% top5=86.00%
+  [Gen0-Clean ep 26/50] tr_v=0.5871 tr_p=1.5090 | val_bce=0.41763 sign=85.04% | pol_ce=1.6372 top1=48.08% top3=76.56% top5=86.32%
+  [Gen0-Clean ep 27/50] tr_v=0.5864 tr_p=1.4969 | val_bce=0.41748 sign=85.12% | pol_ce=1.6356 top1=48.08% top3=76.42% top5=86.23%
+  [Gen0-Clean ep 28/50] tr_v=0.5853 tr_p=1.4851 | val_bce=0.41791 sign=85.22% | pol_ce=1.6240 top1=48.25% top3=76.68% top5=86.40%
+  [Gen0-Clean ep 30/50] tr_v=0.5832 tr_p=1.4638 | val_bce=0.41628 sign=85.16% | pol_ce=1.6206 top1=48.73% top3=76.86% top5=86.43%
+  [Gen0-Clean ep 32/50] tr_v=0.5819 tr_p=1.4436 | val_bce=0.41623 sign=85.34% | pol_ce=1.6171 top1=48.55% top3=76.90% top5=86.66%
+  [Gen0-Clean ep 33/50] tr_v=0.5812 tr_p=1.4357 | val_bce=0.41539 sign=85.20% | pol_ce=1.6115 top1=48.78% top3=77.05% top5=86.62%
+  [Gen0-Clean ep 34/50] tr_v=0.5801 tr_p=1.4251 | val_bce=0.41472 sign=85.52% | pol_ce=1.6114 top1=48.96% top3=76.98% top5=86.72%
+  [Gen0-Clean ep 35/50] tr_v=0.5797 tr_p=1.4163 | val_bce=0.41619 sign=85.57% | pol_ce=1.6042 top1=48.95% top3=77.19% top5=86.73%
+  [Gen0-Clean ep 36/50] tr_v=0.5787 tr_p=1.4084 | val_bce=0.41491 sign=85.33% | pol_ce=1.6057 top1=49.03% top3=77.23% top5=86.71%
+  [Gen0-Clean ep 38/50] tr_v=0.5776 tr_p=1.3918 | val_bce=0.41403 sign=85.58% | pol_ce=1.6017 top1=49.04% top3=77.39% top5=86.86%
+  [Gen0-Clean ep 40/50] tr_v=0.5766 tr_p=1.3787 | val_bce=0.41323 sign=85.54% | pol_ce=1.6004 top1=49.24% top3=77.43% top5=86.93%
+  [Gen0-Clean ep 44/50] tr_v=0.5746 tr_p=1.3558 | val_bce=0.41281 sign=85.53% | pol_ce=1.5984 top1=49.34% top3=77.50% top5=86.97%
+  [Gen0-Clean ep 50/50] tr_v=0.5737 tr_p=1.3398 | val_bce=0.41252 sign=85.57% | pol_ce=1.6013 top1=49.48% top3=77.56% top5=86.99%
+
+=== GEN-0-CLEAN COMPLETE in 697.3s | best={'epoch': 44, 'val_bce': 0.41281, 'sign_acc': 85.53, 'pol_ce': 1.5984, 'top1': 49.34, 'top3': 77.5, 'top5': 86.97} | sha256=e989ca7c8c247576 -> /home/kemove/ci/submission_Team01/train/outputs/stage2/stage2_MCTS_ResNet_weights_pretrained.npz ===

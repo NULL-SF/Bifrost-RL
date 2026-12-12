@@ -1,0 +1,414 @@
+=== 100% FROM-SCRATCH Stage-1 PVS-NNUE (out=/home/kemove/ci/submission_Team01/train/outputs/stage1 | nw=16 | fc_nw=8) ===
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 1/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen0_handcrafted.npz | champ=G0 (fails=0/4) ---
+  [CleanSP Gen-1 d=8] games=3200 (A=870, D=1779, Dr=446, Tr=105) | pos=147,007 | 1935.7s
+  [Trained Stage-1 PVS-NNUE Gen-1] n=146,056 (D4=145,481, overlap=0) | val_bce=0.49079 | sign=80.25% | parity=0.0cp | 72.1s
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 2/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen01.npz | champ=G1 (fails=0/4) ---
+  [CleanSP Gen-2 d=8] games=3200 (A=1169, D=1340, Dr=653, Tr=38) | pos=128,698 | 2070.6s
+  [Trained Stage-1 PVS-NNUE Gen-2] n=273,227 (D4=272,398, overlap=0) | val_bce=0.48719 | sign=80.46% | parity=0.0cp | 112.3s
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 3/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen02.npz | champ=G2 (fails=0/4) ---
+  [CleanSP Gen-3 d=8] games=3200 (A=1144, D=1273, Dr=718, Tr=65) | pos=131,606 | 2059.2s
+  [Trained Stage-1 PVS-NNUE Gen-3] n=402,748 (D4=401,416, overlap=0) | val_bce=0.47920 | sign=80.58% | parity=0.0cp | 150.8s
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 4/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen03.npz | champ=G3 (fails=0/4) ---
+  [CleanSP Gen-4 d=8] games=3200 (A=1121, D=1296, Dr=716, Tr=67) | pos=130,826 | 1969.2s
+  [Trained Stage-1 PVS-NNUE Gen-4] n=385,521 (D4=384,351, overlap=0) | val_bce=0.46356 | sign=81.07% | parity=0.0cp | 139.2s
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 5/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen04.npz | champ=G4 (fails=0/4) ---
+  [CleanSP Gen-5 d=8] games=3200 (A=1148, D=1220, Dr=768, Tr=64) | pos=131,029 | 2011.7s
+  [Trained Stage-1 PVS-NNUE Gen-5] n=387,294 (D4=386,027, overlap=0) | val_bce=0.45477 | sign=81.45% | parity=0.0cp | 128.2s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G5 vs Champ_G4           :  41W-19D- 40L Tr=0 (50.50%,   +3.5 Elo) | A:28-14 D:13-26 | 96.3s
+  [ARENA FAILED] Champ Gen-4 holds vs Gen-5 (50.50% < 52.5%) | fail_streak=1/4
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 6/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen05.npz | champ=G4 (fails=1/4) ---
+  [CleanSP Gen-6 d=8] games=3200 (A=1174, D=1230, Dr=727, Tr=69) | pos=130,628 | 2079.7s
+  [Trained Stage-1 PVS-NNUE Gen-6] n=385,786 (D4=384,472, overlap=0) | val_bce=0.45233 | sign=81.14% | parity=0.0cp | 136.0s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G6 vs Champ_G4           :  44W-18D- 38L Tr=0 (53.00%,  +20.9 Elo) | A:29-13 D:15-25 | 124.7s
+  [ARENA PROTECTED] Gen-6 micro-gain (53.00% in [52.5, 55.0)) -> retain Champ Gen-4, fail_streak unchanged (1/4)
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 7/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen06.npz | champ=G4 (fails=1/4) ---
+  [CleanSP Gen-7 d=8] games=3200 (A=1179, D=1194, Dr=761, Tr=66) | pos=129,928 | 2148.9s
+  [Trained Stage-1 PVS-NNUE Gen-7] n=384,444 (D4=383,052, overlap=0) | val_bce=0.45069 | sign=81.49% | parity=0.0cp | 134.8s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G7 vs Champ_G4           :  49W-18D- 33L Tr=0 (58.00%,  +56.1 Elo) | A:30-12 D:19-21 | 125.9s
+  [NEW ARENA CHAMPION] Gen-7 promoted (58.00% >= 55.0%)!
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 8/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen07.npz | champ=G7 (fails=0/4) ---
+  [CleanSP Gen-8 d=8] games=3200 (A=1172, D=1174, Dr=813, Tr=41) | pos=126,807 | 2098.3s
+  [Trained Stage-1 PVS-NNUE Gen-8] n=380,192 (D4=378,715, overlap=0) | val_bce=0.44999 | sign=81.57% | parity=0.0cp | 135.0s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G8 vs Champ_G7           :  38W-26D- 36L Tr=0 (51.00%,   +6.9 Elo) | A:24-7 D:14-29 | 99.3s
+  [ARENA FAILED] Champ Gen-7 holds vs Gen-8 (51.00% < 52.5%) | fail_streak=1/4
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 9/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen08.npz | champ=G7 (fails=1/4) ---
+  [CleanSP Gen-9 d=8] games=3200 (A=1144, D=1211, Dr=796, Tr=49) | pos=129,412 | 2141.6s
+  [Trained Stage-1 PVS-NNUE Gen-9] n=378,613 (D4=377,096, overlap=0) | val_bce=0.45020 | sign=82.01% | parity=0.0cp | 149.8s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G9 vs Champ_G7           :  38W-19D- 43L Tr=0 (47.50%,  -17.4 Elo) | A:24-17 D:14-26 | 111.1s
+  [ARENA FAILED] Champ Gen-7 holds vs Gen-9 (47.50% < 52.5%) | fail_streak=2/4
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 10/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen09.npz | champ=G7 (fails=2/4) ---
+  [CleanSP Gen-10 d=8] games=3200 (A=1107, D=1223, Dr=830, Tr=40) | pos=127,175 | 1793.2s
+  [Trained Stage-1 PVS-NNUE Gen-10] n=375,793 (D4=374,388, overlap=0) | val_bce=0.45475 | sign=81.67% | parity=0.0cp | 131.3s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G10 vs Champ_G7          :  46W-17D- 37L Tr=0 (54.50%,  +31.4 Elo) | A:27-14 D:19-23 | 95.6s
+  [ARENA PROTECTED] Gen-10 micro-gain (54.50% in [52.5, 55.0)) -> retain Champ Gen-7, fail_streak unchanged (2/4)
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 11/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen10.npz | champ=G7 (fails=2/4) ---
+  [CleanSP Gen-11 d=8] games=3200 (A=1154, D=1212, Dr=775, Tr=59) | pos=129,158 | 1834.6s
+  [Trained Stage-1 PVS-NNUE Gen-11] n=377,925 (D4=376,533, overlap=0) | val_bce=0.45077 | sign=81.63% | parity=0.0cp | 124.2s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G11 vs Champ_G7          :  47W-21D- 32L Tr=0 (57.50%,  +52.5 Elo) | A:32-11 D:15-21 | 94.8s
+  [NEW ARENA CHAMPION] Gen-11 promoted (57.50% >= 55.0%)!
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 12/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen11.npz | champ=G11 (fails=0/4) ---
+  [CleanSP Gen-12 d=8] games=3200 (A=1091, D=1270, Dr=796, Tr=43) | pos=127,446 | 1910.6s
+  [Trained Stage-1 PVS-NNUE Gen-12] n=375,577 (D4=374,202, overlap=0) | val_bce=0.45446 | sign=81.45% | parity=0.0cp | 119.1s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G12 vs Champ_G11         :  49W- 9D- 42L Tr=0 (53.50%,  +24.4 Elo) | A:33-12 D:16-30 | 129.2s
+  [ARENA PROTECTED] Gen-12 micro-gain (53.50% in [52.5, 55.0)) -> retain Champ Gen-11, fail_streak unchanged (0/4)
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 13/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen12.npz | champ=G11 (fails=0/4) ---
+  [CleanSP Gen-13 d=8] games=3200 (A=1154, D=1247, Dr=758, Tr=41) | pos=126,965 | 1906.9s
+  [Trained Stage-1 PVS-NNUE Gen-13] n=375,146 (D4=373,637, overlap=0) | val_bce=0.45074 | sign=81.74% | parity=1.0cp | 128.6s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G13 vs Champ_G11         :  41W-17D- 41L Tr=1 (50.00%,   -0.0 Elo) | A:28-16 D:13-25 | 129.1s
+  [ARENA FAILED] Champ Gen-11 holds vs Gen-13 (50.00% < 52.5%) | fail_streak=1/4
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 14/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen13.npz | champ=G11 (fails=1/4) ---
+  [CleanSP Gen-14 d=8] games=3200 (A=1166, D=1150, Dr=828, Tr=56) | pos=130,268 | 2063.2s
+  [Trained Stage-1 PVS-NNUE Gen-14] n=376,027 (D4=374,594, overlap=0) | val_bce=0.45422 | sign=81.57% | parity=0.0cp | 126.2s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G14 vs Champ_G11         :  40W-17D- 43L Tr=0 (48.50%,  -10.4 Elo) | A:27-13 D:13-30 | 87.3s
+  [ARENA FAILED] Champ Gen-11 holds vs Gen-14 (48.50% < 52.5%) | fail_streak=2/4
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 15/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen14.npz | champ=G11 (fails=2/4) ---
+  [CleanSP Gen-15 d=8] games=3200 (A=1181, D=1185, Dr=782, Tr=52) | pos=128,624 | 2077.6s
+  [Trained Stage-1 PVS-NNUE Gen-15] n=377,272 (D4=375,837, overlap=0) | val_bce=0.44987 | sign=81.79% | parity=0.0cp | 145.7s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G15 vs Champ_G11         :  45W-18D- 37L Tr=0 (54.00%,  +27.9 Elo) | A:25-16 D:20-21 | 84.7s
+  [ARENA PROTECTED] Gen-15 micro-gain (54.00% in [52.5, 55.0)) -> retain Champ Gen-11, fail_streak unchanged (2/4)
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 16/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen15.npz | champ=G11 (fails=2/4) ---
+  [CleanSP Gen-16 d=8] games=3200 (A=1134, D=1207, Dr=796, Tr=63) | pos=130,747 | 2097.5s
+  [Trained Stage-1 PVS-NNUE Gen-16] n=381,479 (D4=380,045, overlap=0) | val_bce=0.44890 | sign=81.90% | parity=0.0cp | 123.4s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G16 vs Champ_G11         :  39W-25D- 36L Tr=0 (51.50%,  +10.4 Elo) | A:27-13 D:12-23 | 78.4s
+  [ARENA FAILED] Champ Gen-11 holds vs Gen-16 (51.50% < 52.5%) | fail_streak=3/4
+
+--- Stage-1 PVS-NNUE UNGATED-ARENA Gen 17/40 | d=8 cap=280,000 | from=stage1_PVS_NNUE_weights_gen16.npz | champ=G11 (fails=3/4) ---
+  [CleanSP Gen-17 d=8] games=3200 (A=1108, D=1221, Dr=795, Tr=76) | pos=130,146 | 1918.7s
+  [Trained Stage-1 PVS-NNUE Gen-17] n=381,438 (D4=379,886, overlap=0) | val_bce=0.44547 | sign=81.74% | parity=0.0cp | 141.2s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g: G17 vs Champ_G11         :  36W-20D- 44L Tr=0 (46.00%,  -27.9 Elo) | A:28-16 D:8-28 | 121.3s
+  [ARENA FAILED] Champ Gen-11 holds vs Gen-17 (46.00% < 52.5%) | fail_streak=4/4
+  [CONVERGED BY SELF-ARENA] 4 failed Arena challenges (<52.5%) vs Champion Gen-11 -> running Official 60.0s Top-3 Round-Robin Final!
+
+=== OFFICIAL 60.0s FULL-CLOCK TOP-3 ROUND-ROBIN FINAL: [11, 7, 10] ===
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s TOP3 RR: G11 vs G7                    :  5W- 2D- 5L Tr=0 (50.00%,   -0.0 Elo) | A:2-2 D:3-3 | peak=44.7s faults=0/0 | 185.2s
+Repeated position found
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s TOP3 RR: G11 vs G10                   :  5W- 3D- 4L Tr=0 (54.17%,  +29.0 Elo) | A:3-1 D:2-3 | peak=45.7s faults=0/0 | 190.3s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s TOP3 RR: G7 vs G10                    :  2W- 5D- 5L Tr=0 (37.50%,  -88.7 Elo) | A:2-2 D:0-3 | peak=42.4s faults=0/0 | 186.2s
+  [60s TOP-3 WINNER] Gen-10 (54.17%, 13.0/24)
+
+=== Stage-1 PVS-NNUE FROM SCRATCH COMPLETE in 38255.6s -> /home/kemove/ci/submission_Team01/train/outputs/stage1/stage1_results.json ===
+=== 100% FROM-SCRATCH Stage-1 PVS-NNUE (out=/home/kemove/ci/submission_Team01/train/outputs/stage1 | nw=16 | fc_nw=8) ===
+  [RESUME VERIFIED] Loaded 17 saved gen(s) + 3 pool(s) | arena_champ=Gen-11 (fails=4/4) | next=Gen-18
+  [CONVERGED ON RESUME] 4 failed Self-Arena challenges (<52.5%) vs Arena Champion Gen-11!
+
+=== OFFICIAL 60.0s FULL-CLOCK FINAL (5 FINALISTS): [11, 15, 12, 16, 13] ===
+Repeated position found
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s FINAL RR: G11 vs G15                  :  4W- 3D- 5L Tr=0 (45.83%,  -29.0 Elo) | A:1-3 D:3-2 | peak=53.3s faults=0/0 | 243.6s
+Repeated position found
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s FINAL RR: G11 vs G12                  :  6W- 3D- 3L Tr=0 (62.50%,  +88.7 Elo) | A:3-0 D:3-3 | peak=55.3s faults=0/0 | 221.4s
+Repeated position found
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s FINAL RR: G11 vs G16                  :  5W- 3D- 4L Tr=0 (54.17%,  +29.0 Elo) | A:4-0 D:1-4 | peak=46.4s faults=0/0 | 198.1s
+Repeated position found
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s FINAL RR: G11 vs G13                  :  3W- 3D- 6L Tr=0 (37.50%,  -88.7 Elo) | A:2-2 D:1-4 | peak=49.7s faults=0/0 | 225.9s
+Repeated position found
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s FINAL RR: G15 vs G12                  :  3W- 3D- 6L Tr=0 (37.50%,  -88.7 Elo) | A:3-1 D:0-5 | peak=49.7s faults=0/0 | 228.3s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s FINAL RR: G15 vs G16                  :  3W- 6D- 3L Tr=0 (50.00%,   -0.0 Elo) | A:2-2 D:1-1 | peak=38.2s faults=0/0 | 198.1s
+Repeated position found
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s FINAL RR: G15 vs G13                  :  4W- 3D- 5L Tr=0 (45.83%,  -29.0 Elo) | A:4-0 D:0-5 | peak=46.4s faults=0/0 | 209.6s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s FINAL RR: G12 vs G16                  :  2W- 6D- 4L Tr=0 (41.67%,  -58.5 Elo) | A:2-1 D:0-3 | peak=53.2s faults=0/0 | 257.7s
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s FINAL RR: G12 vs G13                  :  6W- 2D- 4L Tr=0 (58.33%,  +58.5 Elo) | A:2-2 D:4-2 | peak=54.1s faults=0/0 | 237.4s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [12g FC 60s] 60s FINAL RR: G16 vs G13                  :  3W- 6D- 3L Tr=0 (50.00%,   -0.0 Elo) | A:3-0 D:0-3 | peak=43.6s faults=0/0 | 217.9s
+  [60s FINAL WINNER] Gen-13 (52.08%, 25.0/48)
+
+=== Stage-1 PVS-NNUE FROM SCRATCH COMPLETE in 2238.3s -> /home/kemove/ci/submission_Team01/train/outputs/stage1/stage1_results.json ===

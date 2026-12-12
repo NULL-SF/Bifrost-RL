@@ -1,0 +1,737 @@
+=== STAGE 3 MCTS RL (stage3_MCTS_ResNet) | max_rounds=40 | min_stop=R12 | sims=1024 | G=256 ===
+  [Baseline CPU PVS-NNUE NPS] 1,047,448 nodes/sec | Gen-0=stage2_MCTS_ResNet_weights_pretrained.npz
+
+--- stage3_MCTS_ResNet Round R1/40 | sims=1024 | rep=0.0 | lr=2.5e-04 ep=10 | from=stage2_MCTS_ResNet_weights_pretrained.npz | champ=R0 (fails=0/4) ---
+    [TurboSP G=256] games= 515/4096 (A=194, D=52, Dr=269, Tr=0) | pos=20,477 | 167 g/min | 184.7s
+    [TurboSP G=256] games=1031/4096 (A=392, D=122, Dr=512, Tr=5) | pos=43,243 | 186 g/min | 332.6s
+    [TurboSP G=256] games=1544/4096 (A=587, D=184, Dr=757, Tr=16) | pos=67,151 | 194 g/min | 477.3s
+    [TurboSP G=256] games=2056/4096 (A=801, D=242, Dr=992, Tr=21) | pos=89,903 | 196 g/min | 628.5s
+    [TurboSP G=256] games=2573/4096 (A=1009, D=313, Dr=1222, Tr=29) | pos=114,302 | 198 g/min | 781.2s
+    [TurboSP G=256] games=3090/4096 (A=1246, D=371, Dr=1437, Tr=36) | pos=139,091 | 198 g/min | 938.7s
+    [TurboSP G=256] games=3602/4096 (A=1459, D=447, Dr=1653, Tr=43) | pos=162,488 | 198 g/min | 1091.4s
+    [TurboSP DONE G=256] games=4096/4096 (A=1679, D=522, Dr=1839, Tr=56) | pos=189,811 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.98619 min=0.5303 <0.95=7.0770% z_roots=0 | 176 g/min | 1398.8s
+    [Saved pool stage3_MCTS_ResNet_pool_r01.npz]
+    [MCTS-ResNet-Finetune ep  1/10] v_loss=0.6673 | p_loss=1.7762 | n=189,811 (wide 1-pool)
+    [MCTS-ResNet-Finetune ep  3/10] v_loss=0.6512 | p_loss=1.7035 | n=189,811 (wide 1-pool)
+    [MCTS-ResNet-Finetune ep 10/10] v_loss=0.6419 | p_loss=1.6586 | n=189,811 (wide 1-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r01.npz] (6.40 MB) in 46.9s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R1 vs Champ_R0     : 40W-39D-21L Tr=0 (59.50%,  +66.8 Elo) | A:32-4 D:8-17 | avg=117.2ms faults=0/0 | 540.2s
+  [ARENA PROMOTED] R1 (59.50%) | champ=R1 | fails=0/4
+
+--- stage3_MCTS_ResNet Round R2/40 | sims=1024 | rep=0.0 | lr=1.5e-04 ep=8 | from=stage3_MCTS_ResNet_weights_r01.npz | champ=R1 (fails=0/4) ---
+    [TurboSP G=256] games= 514/4096 (A=132, D=46, Dr=336, Tr=0) | pos=16,745 | 212 g/min | 145.5s
+    [TurboSP G=256] games=1031/4096 (A=282, D=96, Dr=652, Tr=1) | pos=35,223 | 234 g/min | 264.4s
+    [TurboSP G=256] games=1544/4096 (A=445, D=160, Dr=937, Tr=2) | pos=55,170 | 238 g/min | 389.7s
+    [TurboSP G=256] games=2057/4096 (A=607, D=204, Dr=1242, Tr=4) | pos=73,916 | 241 g/min | 511.8s
+    [TurboSP G=256] games=2577/4096 (A=762, D=261, Dr=1544, Tr=10) | pos=93,680 | 242 g/min | 638.9s
+    [TurboSP G=256] games=3095/4096 (A=936, D=321, Dr=1824, Tr=14) | pos=114,100 | 242 g/min | 766.1s
+    [TurboSP G=256] games=3608/4096 (A=1087, D=379, Dr=2127, Tr=15) | pos=133,046 | 243 g/min | 889.8s
+    [TurboSP DONE G=256] games=4096/4096 (A=1283, D=430, Dr=2363, Tr=20) | pos=155,060 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.98007 min=0.4062 <0.95=10.8042% z_roots=0 | 210 g/min | 1173.0s
+    [Saved pool stage3_MCTS_ResNet_pool_r02.npz]
+    [MCTS-ResNet-Finetune ep  1/8] v_loss=0.6689 | p_loss=1.6217 | n=344,871 (wide 2-pool)
+    [MCTS-ResNet-Finetune ep  3/8] v_loss=0.6656 | p_loss=1.6078 | n=344,871 (wide 2-pool)
+    [MCTS-ResNet-Finetune ep  8/8] v_loss=0.6619 | p_loss=1.5903 | n=344,871 (wide 2-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r02.npz] (6.40 MB) in 64.7s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R2 vs Champ_R1     : 35W-31D-34L Tr=0 (50.50%,   +3.5 Elo) | A:28-7 D:7-27 | avg=118.4ms faults=0/0 | 686.3s
+  [ARENA FAILED] R2 (50.50%) | champ=R1 | fails=1/4
+
+--- stage3_MCTS_ResNet Round R3/40 | sims=1024 | rep=0.0 | lr=8.0e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r02.npz | champ=R1 (fails=1/4) ---
+    [TurboSP G=256] games= 513/4096 (A=174, D=59, Dr=280, Tr=0) | pos=20,921 | 172 g/min | 179.5s
+    [TurboSP G=256] games=1026/4096 (A=386, D=122, Dr=516, Tr=2) | pos=44,165 | 187 g/min | 328.6s
+    [TurboSP G=256] games=1539/4096 (A=581, D=194, Dr=756, Tr=8) | pos=67,722 | 193 g/min | 477.7s
+    [TurboSP G=256] games=2052/4096 (A=778, D=256, Dr=1006, Tr=12) | pos=90,868 | 196 g/min | 628.4s
+    [TurboSP G=256] games=2566/4096 (A=963, D=322, Dr=1268, Tr=13) | pos=113,502 | 199 g/min | 774.3s
+    [TurboSP G=256] games=3078/4096 (A=1165, D=383, Dr=1516, Tr=14) | pos=135,794 | 201 g/min | 918.5s
+    [TurboSP G=256] games=3596/4096 (A=1377, D=448, Dr=1755, Tr=16) | pos=159,975 | 201 g/min | 1072.4s
+    [TurboSP DONE G=256] games=4096/4096 (A=1614, D=515, Dr=1942, Tr=25) | pos=186,176 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97916 min=0.3623 <0.95=11.2936% z_roots=0 | 185 g/min | 1325.5s
+    [Saved pool stage3_MCTS_ResNet_pool_r03.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.6719 | p_loss=1.5998 | n=531,047 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.6698 | p_loss=1.5892 | n=531,047 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.6680 | p_loss=1.5822 | n=531,047 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r03.npz] (6.40 MB) in 75.0s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R3 vs Champ_R1     : 34W-32D-34L Tr=0 (50.00%,   -0.0 Elo) | A:27-7 D:7-27 | avg=117.4ms faults=0/0 | 557.7s
+  [ARENA FAILED] R3 (50.00%) | champ=R1 | fails=2/4
+
+--- stage3_MCTS_ResNet Round R4/40 | sims=1024 | rep=0.0 | lr=5.0e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r03.npz | champ=R1 (fails=2/4) ---
+    [TurboSP G=256] games= 512/4096 (A=177, D=52, Dr=283, Tr=0) | pos=20,814 | 169 g/min | 181.7s
+    [TurboSP G=256] games=1026/4096 (A=401, D=124, Dr=499, Tr=2) | pos=45,326 | 181 g/min | 339.5s
+    [TurboSP G=256] games=1544/4096 (A=614, D=200, Dr=722, Tr=8) | pos=70,143 | 186 g/min | 497.2s
+    [TurboSP G=256] games=2058/4096 (A=836, D=255, Dr=954, Tr=13) | pos=94,278 | 189 g/min | 654.9s
+    [TurboSP G=256] games=2570/4096 (A=1055, D=318, Dr=1182, Tr=15) | pos=117,917 | 192 g/min | 804.4s
+    [TurboSP G=256] games=3085/4096 (A=1266, D=381, Dr=1420, Tr=18) | pos=141,641 | 193 g/min | 958.6s
+    [TurboSP G=256] games=3600/4096 (A=1479, D=451, Dr=1646, Tr=24) | pos=166,766 | 193 g/min | 1116.3s
+    [TurboSP DONE G=256] games=4096/4096 (A=1714, D=518, Dr=1831, Tr=33) | pos=193,751 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97766 min=0.4199 <0.95=12.4856% z_roots=0 | 175 g/min | 1401.9s
+    [Saved pool stage3_MCTS_ResNet_pool_r04.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.6767 | p_loss=1.5727 | n=534,987 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.6742 | p_loss=1.5634 | n=534,987 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.6726 | p_loss=1.5576 | n=534,987 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r04.npz] (6.40 MB) in 75.9s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R4 vs Champ_R1     : 39W-29D-32L Tr=0 (53.50%,  +24.4 Elo) | A:33-4 D:6-28 | avg=118.5ms faults=0/0 | 669.5s
+  [ARENA PROTECTED] R4 (53.50%) | champ=R1 | fails=2/4
+
+--- stage3_MCTS_ResNet Round R5/40 | sims=1024 | rep=0.0 | lr=5.0e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r04.npz | champ=R1 (fails=2/4) ---
+    [TurboSP G=256] games= 516/4096 (A=152, D=47, Dr=317, Tr=0) | pos=18,764 | 189 g/min | 163.6s
+    [TurboSP G=256] games=1031/4096 (A=320, D=131, Dr=579, Tr=1) | pos=39,977 | 206 g/min | 300.0s
+    [TurboSP G=256] games=1546/4096 (A=494, D=203, Dr=845, Tr=4) | pos=61,725 | 210 g/min | 441.2s
+    [TurboSP G=256] games=2059/4096 (A=659, D=287, Dr=1104, Tr=9) | pos=83,529 | 213 g/min | 579.3s
+    [TurboSP G=256] games=2575/4096 (A=837, D=347, Dr=1381, Tr=10) | pos=105,144 | 215 g/min | 717.4s
+    [TurboSP G=256] games=3087/4096 (A=1010, D=409, Dr=1654, Tr=14) | pos=126,682 | 216 g/min | 858.8s
+    [TurboSP G=256] games=3599/4096 (A=1163, D=501, Dr=1918, Tr=17) | pos=148,143 | 216 g/min | 1000.1s
+    [TurboSP DONE G=256] games=4096/4096 (A=1363, D=580, Dr=2128, Tr=25) | pos=173,509 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97669 min=0.3682 <0.95=12.6547% z_roots=0 | 192 g/min | 1279.7s
+    [Saved pool stage3_MCTS_ResNet_pool_r05.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.6797 | p_loss=1.5853 | n=553,436 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.6774 | p_loss=1.5761 | n=553,436 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.6760 | p_loss=1.5698 | n=553,436 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r05.npz] (6.40 MB) in 77.5s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R5 vs Champ_R1     : 35W-34D-31L Tr=0 (52.00%,  +13.9 Elo) | A:30-4 D:5-27 | avg=118.0ms faults=0/0 | 599.1s
+  [ARENA FAILED] R5 (52.00%) | champ=R1 | fails=3/4
+
+--- stage3_MCTS_ResNet Round R6/40 | sims=1024 | rep=0.0 | lr=3.0e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r05.npz | champ=R1 (fails=3/4) ---
+    [TurboSP G=256] games= 515/4096 (A=148, D=56, Dr=311, Tr=0) | pos=19,522 | 187 g/min | 165.5s
+    [TurboSP G=256] games=1034/4096 (A=338, D=123, Dr=572, Tr=1) | pos=41,734 | 200 g/min | 310.4s
+    [TurboSP G=256] games=1547/4096 (A=514, D=173, Dr=854, Tr=6) | pos=63,851 | 205 g/min | 452.1s
+    [TurboSP G=256] games=2062/4096 (A=678, D=234, Dr=1138, Tr=12) | pos=86,134 | 209 g/min | 590.6s
+    [TurboSP G=256] games=2575/4096 (A=864, D=282, Dr=1414, Tr=15) | pos=107,901 | 211 g/min | 732.1s
+    [TurboSP G=256] games=3091/4096 (A=1046, D=351, Dr=1676, Tr=18) | pos=131,262 | 211 g/min | 880.1s
+    [TurboSP G=256] games=3606/4096 (A=1236, D=400, Dr=1950, Tr=20) | pos=154,214 | 212 g/min | 1021.8s
+    [TurboSP DONE G=256] games=4096/4096 (A=1431, D=466, Dr=2174, Tr=25) | pos=177,973 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97781 min=0.4326 <0.95=12.1417% z_roots=0 | 188 g/min | 1309.6s
+    [Saved pool stage3_MCTS_ResNet_pool_r06.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.6883 | p_loss=1.5704 | n=545,233 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.6867 | p_loss=1.5642 | n=545,233 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.6855 | p_loss=1.5601 | n=545,233 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r06.npz] (6.40 MB) in 76.6s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R6 vs Champ_R1     : 34W-37D-29L Tr=0 (52.50%,  +17.4 Elo) | A:27-6 D:7-23 | avg=118.5ms faults=0/0 | 600.9s
+  [ARENA PROTECTED] R6 (52.50%) | champ=R1 | fails=3/4
+
+--- stage3_MCTS_ResNet Round R7/40 | sims=1024 | rep=0.0 | lr=2.0e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r06.npz | champ=R1 (fails=3/4) ---
+    [TurboSP G=256] games= 512/4096 (A=199, D=52, Dr=261, Tr=0) | pos=20,855 | 172 g/min | 178.6s
+    [TurboSP G=256] games=1024/4096 (A=378, D=113, Dr=532, Tr=1) | pos=43,885 | 192 g/min | 320.4s
+    [TurboSP G=256] games=1542/4096 (A=579, D=163, Dr=797, Tr=3) | pos=66,283 | 199 g/min | 465.8s
+    [TurboSP G=256] games=2057/4096 (A=786, D=215, Dr=1051, Tr=5) | pos=88,555 | 203 g/min | 608.1s
+    [TurboSP G=256] games=2574/4096 (A=981, D=278, Dr=1310, Tr=5) | pos=111,644 | 204 g/min | 758.4s
+    [TurboSP G=256] games=3095/4096 (A=1202, D=327, Dr=1560, Tr=6) | pos=135,231 | 204 g/min | 910.2s
+    [TurboSP G=256] games=3607/4096 (A=1401, D=392, Dr=1802, Tr=12) | pos=158,966 | 204 g/min | 1061.7s
+    [TurboSP DONE G=256] games=4096/4096 (A=1600, D=448, Dr=2029, Tr=19) | pos=183,414 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97857 min=0.3750 <0.95=11.6872% z_roots=0 | 188 g/min | 1304.8s
+    [Saved pool stage3_MCTS_ResNet_pool_r07.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.7026 | p_loss=1.5664 | n=534,896 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.7014 | p_loss=1.5602 | n=534,896 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.7003 | p_loss=1.5563 | n=534,896 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r07.npz] (6.40 MB) in 74.6s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R7 vs Champ_R1     : 39W-25D-35L Tr=1 (52.02%,  +14.0 Elo) | A:35-4 D:4-31 | avg=118.3ms faults=0/0 | 698.8s
+  [ARENA FAILED] R7 (52.02%) | champ=R1 | fails=4/4
+
+--- stage3_MCTS_ResNet Round R8/40 | sims=1024 | rep=0.0 | lr=2.0e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r07.npz | champ=R1 (fails=4/4) ---
+    [TurboSP G=256] games= 513/4096 (A=170, D=57, Dr=286, Tr=0) | pos=20,594 | 177 g/min | 174.0s
+    [TurboSP G=256] games=1027/4096 (A=364, D=122, Dr=541, Tr=0) | pos=43,171 | 193 g/min | 319.4s
+    [TurboSP G=256] games=1543/4096 (A=571, D=169, Dr=801, Tr=2) | pos=65,973 | 199 g/min | 464.9s
+    [TurboSP G=256] games=2056/4096 (A=788, D=237, Dr=1027, Tr=4) | pos=89,394 | 201 g/min | 615.0s
+    [TurboSP G=256] games=2568/4096 (A=977, D=287, Dr=1298, Tr=6) | pos=111,608 | 204 g/min | 755.2s
+    [TurboSP G=256] games=3082/4096 (A=1191, D=342, Dr=1543, Tr=6) | pos=134,564 | 205 g/min | 903.8s
+    [TurboSP G=256] games=3596/4096 (A=1407, D=395, Dr=1786, Tr=8) | pos=156,820 | 207 g/min | 1043.9s
+    [TurboSP DONE G=256] games=4096/4096 (A=1632, D=458, Dr=1994, Tr=12) | pos=181,137 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97774 min=0.3799 <0.95=12.2112% z_roots=0 | 192 g/min | 1282.5s
+    [Saved pool stage3_MCTS_ResNet_pool_r08.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.7003 | p_loss=1.5593 | n=542,524 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.6990 | p_loss=1.5525 | n=542,524 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.6980 | p_loss=1.5482 | n=542,524 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r08.npz] (6.40 MB) in 76.0s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R8 vs Champ_R1     : 35W-36D-29L Tr=0 (53.00%,  +20.9 Elo) | A:30-3 D:5-26 | avg=117.7ms faults=0/0 | 549.2s
+  [ARENA PROTECTED] R8 (53.00%) | champ=R1 | fails=4/4
+
+--- stage3_MCTS_ResNet Round R9/40 | sims=1024 | rep=0.0 | lr=1.5e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r08.npz | champ=R1 (fails=4/4) ---
+    [TurboSP G=256] games= 512/4096 (A=183, D=55, Dr=274, Tr=0) | pos=20,773 | 174 g/min | 176.9s
+    [TurboSP G=256] games=1028/4096 (A=369, D=113, Dr=545, Tr=1) | pos=43,117 | 193 g/min | 320.4s
+    [TurboSP G=256] games=1549/4096 (A=567, D=175, Dr=802, Tr=5) | pos=66,204 | 200 g/min | 465.6s
+    [TurboSP G=256] games=2062/4096 (A=763, D=233, Dr=1059, Tr=7) | pos=88,869 | 203 g/min | 609.4s
+    [TurboSP G=256] games=2576/4096 (A=930, D=306, Dr=1331, Tr=9) | pos=111,024 | 206 g/min | 751.6s
+    [TurboSP G=256] games=3092/4096 (A=1133, D=373, Dr=1574, Tr=12) | pos=133,830 | 208 g/min | 893.8s
+    [TurboSP G=256] games=3608/4096 (A=1325, D=424, Dr=1845, Tr=14) | pos=155,618 | 209 g/min | 1035.7s
+    [TurboSP DONE G=256] games=4096/4096 (A=1533, D=475, Dr=2069, Tr=19) | pos=179,013 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97825 min=0.4570 <0.95=11.7550% z_roots=0 | 186 g/min | 1321.5s
+    [Saved pool stage3_MCTS_ResNet_pool_r09.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.7016 | p_loss=1.5634 | n=543,564 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.7005 | p_loss=1.5575 | n=543,564 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.6997 | p_loss=1.5534 | n=543,564 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r09.npz] (6.40 MB) in 74.5s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R9 vs Champ_R1     : 36W-27D-37L Tr=0 (49.50%,   -3.5 Elo) | A:33-9 D:3-28 | avg=117.5ms faults=0/0 | 565.3s
+  [ARENA FAILED] R9 (49.50%) | champ=R1 | fails=5/4
+
+--- stage3_MCTS_ResNet Round R10/40 | sims=1024 | rep=0.0 | lr=1.5e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r09.npz | champ=R1 (fails=5/4) ---
+    [TurboSP G=256] games= 517/4096 (A=163, D=47, Dr=307, Tr=0) | pos=19,618 | 180 g/min | 172.4s
+    [TurboSP G=256] games=1029/4096 (A=354, D=114, Dr=557, Tr=4) | pos=42,388 | 191 g/min | 322.6s
+    [TurboSP G=256] games=1550/4096 (A=566, D=168, Dr=808, Tr=8) | pos=65,977 | 198 g/min | 470.1s
+    [TurboSP G=256] games=2063/4096 (A=745, D=228, Dr=1081, Tr=9) | pos=88,142 | 201 g/min | 617.2s
+    [TurboSP G=256] games=2577/4096 (A=955, D=285, Dr=1328, Tr=9) | pos=110,781 | 202 g/min | 764.1s
+    [TurboSP G=256] games=3096/4096 (A=1154, D=347, Dr=1584, Tr=11) | pos=134,104 | 204 g/min | 909.3s
+    [TurboSP G=256] games=3616/4096 (A=1347, D=413, Dr=1843, Tr=13) | pos=156,505 | 206 g/min | 1052.4s
+    [TurboSP DONE G=256] games=4096/4096 (A=1543, D=476, Dr=2061, Tr=16) | pos=179,590 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97824 min=0.4453 <0.95=11.9478% z_roots=0 | 191 g/min | 1284.7s
+    [Saved pool stage3_MCTS_ResNet_pool_r10.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.7080 | p_loss=1.5508 | n=539,740 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.7072 | p_loss=1.5447 | n=539,740 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.7066 | p_loss=1.5409 | n=539,740 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r10.npz] (6.40 MB) in 72.8s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R10 vs Champ_R1    : 39W-35D-26L Tr=0 (56.50%,  +45.4 Elo) | A:28-8 D:11-18 | avg=116.8ms faults=0/0 | 537.0s
+  [ARENA PROMOTED] R10 (56.50%) | champ=R10 | fails=0/4
+
+--- stage3_MCTS_ResNet Round R11/40 | sims=1024 | rep=0.0 | lr=1.2e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r10.npz | champ=R10 (fails=0/4) ---
+    [TurboSP G=256] games= 517/4096 (A=170, D=58, Dr=289, Tr=0) | pos=20,929 | 175 g/min | 177.3s
+    [TurboSP G=256] games=1029/4096 (A=369, D=119, Dr=539, Tr=2) | pos=43,477 | 195 g/min | 317.4s
+    [TurboSP G=256] games=1541/4096 (A=557, D=195, Dr=786, Tr=3) | pos=66,034 | 199 g/min | 464.2s
+    [TurboSP G=256] games=2053/4096 (A=752, D=274, Dr=1024, Tr=3) | pos=89,329 | 201 g/min | 612.7s
+    [TurboSP G=256] games=2570/4096 (A=919, D=352, Dr=1293, Tr=6) | pos=112,505 | 202 g/min | 764.7s
+    [TurboSP G=256] games=3087/4096 (A=1117, D=399, Dr=1563, Tr=8) | pos=134,711 | 206 g/min | 900.4s
+    [TurboSP G=256] games=3600/4096 (A=1327, D=459, Dr=1806, Tr=8) | pos=157,133 | 207 g/min | 1044.2s
+    [TurboSP DONE G=256] games=4096/4096 (A=1518, D=521, Dr=2045, Tr=12) | pos=181,215 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97913 min=0.3467 <0.95=11.3870% z_roots=0 | 188 g/min | 1306.3s
+    [Saved pool stage3_MCTS_ResNet_pool_r11.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.7187 | p_loss=1.5350 | n=539,818 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.7174 | p_loss=1.5299 | n=539,818 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.7170 | p_loss=1.5269 | n=539,818 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r11.npz] (6.40 MB) in 76.3s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R11 vs Champ_R10   : 39W-25D-36L Tr=0 (51.50%,  +10.4 Elo) | A:32-3 D:7-33 | avg=117.1ms faults=0/0 | 543.0s
+  [ARENA FAILED] R11 (51.50%) | champ=R10 | fails=1/4
+
+--- stage3_MCTS_ResNet Round R12/40 | sims=1024 | rep=0.0 | lr=1.2e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r11.npz | champ=R10 (fails=1/4) ---
+    [TurboSP G=256] games= 515/4096 (A=176, D=62, Dr=277, Tr=0) | pos=19,719 | 181 g/min | 170.7s
+    [TurboSP G=256] games=1029/4096 (A=388, D=128, Dr=510, Tr=3) | pos=43,619 | 191 g/min | 322.6s
+    [TurboSP G=256] games=1543/4096 (A=590, D=193, Dr=753, Tr=7) | pos=67,407 | 195 g/min | 474.6s
+    [TurboSP G=256] games=2068/4096 (A=790, D=268, Dr=1003, Tr=7) | pos=90,699 | 200 g/min | 621.8s
+    [TurboSP G=256] games=2582/4096 (A=981, D=336, Dr=1256, Tr=9) | pos=113,159 | 201 g/min | 769.4s
+    [TurboSP G=256] games=3099/4096 (A=1155, D=415, Dr=1519, Tr=10) | pos=136,475 | 203 g/min | 917.9s
+    [TurboSP G=256] games=3613/4096 (A=1352, D=488, Dr=1763, Tr=10) | pos=159,527 | 204 g/min | 1064.7s
+    [TurboSP DONE G=256] games=4096/4096 (A=1557, D=553, Dr=1971, Tr=15) | pos=183,670 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97834 min=0.3936 <0.95=11.6786% z_roots=0 | 181 g/min | 1360.5s
+    [Saved pool stage3_MCTS_ResNet_pool_r12.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.7198 | p_loss=1.5225 | n=544,475 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.7185 | p_loss=1.5167 | n=544,475 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.7176 | p_loss=1.5140 | n=544,475 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r12.npz] (6.40 MB) in 75.4s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R12 vs Champ_R10   : 32W-35D-33L Tr=0 (49.50%,   -3.5 Elo) | A:24-8 D:8-25 | avg=118.1ms faults=0/0 | 548.4s
+  [ARENA FAILED] R12 (49.50%) | champ=R10 | fails=2/4
+
+--- stage3_MCTS_ResNet Round R13/40 | sims=1024 | rep=0.0 | lr=1.0e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r12.npz | champ=R10 (fails=2/4) ---
+    [TurboSP G=256] games= 513/4096 (A=179, D=66, Dr=268, Tr=0) | pos=21,036 | 172 g/min | 178.7s
+    [TurboSP G=256] games=1033/4096 (A=378, D=137, Dr=517, Tr=1) | pos=44,137 | 191 g/min | 324.1s
+    [TurboSP G=256] games=1554/4096 (A=584, D=192, Dr=776, Tr=2) | pos=66,861 | 200 g/min | 466.2s
+    [TurboSP G=256] games=2070/4096 (A=800, D=252, Dr=1016, Tr=2) | pos=89,588 | 201 g/min | 616.4s
+    [TurboSP G=256] games=2588/4096 (A=1005, D=320, Dr=1260, Tr=3) | pos=113,051 | 204 g/min | 760.1s
+    [TurboSP G=256] games=3101/4096 (A=1206, D=383, Dr=1507, Tr=5) | pos=135,159 | 204 g/min | 910.3s
+    [TurboSP G=256] games=3616/4096 (A=1397, D=461, Dr=1751, Tr=7) | pos=158,363 | 206 g/min | 1052.2s
+    [TurboSP DONE G=256] games=4096/4096 (A=1590, D=538, Dr=1958, Tr=10) | pos=181,465 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97871 min=0.3848 <0.95=11.4975% z_roots=0 | 193 g/min | 1275.4s
+    [Saved pool stage3_MCTS_ResNet_pool_r13.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.7224 | p_loss=1.5190 | n=546,350 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.7213 | p_loss=1.5131 | n=546,350 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.7206 | p_loss=1.5103 | n=546,350 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r13.npz] (6.40 MB) in 76.6s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R13 vs Champ_R10   : 34W-35D-31L Tr=0 (51.50%,  +10.4 Elo) | A:29-5 D:5-26 | avg=118.3ms faults=0/0 | 581.5s
+  [ARENA FAILED] R13 (51.50%) | champ=R10 | fails=3/4
+
+--- stage3_MCTS_ResNet Round R14/40 | sims=1024 | rep=0.0 | lr=1.0e-05 ep=6 | from=stage3_MCTS_ResNet_weights_r13.npz | champ=R10 (fails=3/4) ---
+    [TurboSP G=256] games= 512/4096 (A=175, D=66, Dr=271, Tr=0) | pos=20,693 | 178 g/min | 172.5s
+    [TurboSP G=256] games=1027/4096 (A=384, D=125, Dr=516, Tr=2) | pos=43,568 | 192 g/min | 321.1s
+    [TurboSP G=256] games=1542/4096 (A=589, D=195, Dr=756, Tr=2) | pos=67,009 | 197 g/min | 469.7s
+    [TurboSP G=256] games=2059/4096 (A=795, D=262, Dr=999, Tr=3) | pos=90,618 | 199 g/min | 619.8s
+    [TurboSP G=256] games=2573/4096 (A=1005, D=330, Dr=1235, Tr=3) | pos=113,949 | 200 g/min | 770.1s
+    [TurboSP G=256] games=3088/4096 (A=1206, D=389, Dr=1489, Tr=4) | pos=137,120 | 201 g/min | 920.2s
+    [TurboSP G=256] games=3604/4096 (A=1385, D=468, Dr=1745, Tr=6) | pos=160,208 | 202 g/min | 1068.8s
+    [TurboSP DONE G=256] games=4096/4096 (A=1586, D=540, Dr=1958, Tr=12) | pos=184,849 | open={0: 2048, 2: 2048, 4: 0} rej=0 | top16_ret=0.97890 min=0.4287 <0.95=11.1437% z_roots=0 | 183 g/min | 1340.6s
+    [Saved pool stage3_MCTS_ResNet_pool_r14.npz]
+    [MCTS-ResNet-Finetune ep  1/6] v_loss=0.7208 | p_loss=1.5189 | n=549,984 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  3/6] v_loss=0.7196 | p_loss=1.5122 | n=549,984 (wide 3-pool)
+    [MCTS-ResNet-Finetune ep  6/6] v_loss=0.7185 | p_loss=1.5087 | n=549,984 (wide 3-pool)
+  [Saved outputs/stage3/stage3_MCTS_ResNet_weights_r14.npz] (6.40 MB) in 77.5s
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+  [100g 120ms] SELF-ARENA 100g 120ms: R14 vs Champ_R10   : 36W-30D-34L Tr=0 (51.00%,   +6.9 Elo) | A:31-4 D:5-30 | avg=117.9ms faults=0/0 | 603.0s
+  [ARENA FAILED] R14 (51.00%) | champ=R10 | fails=4/4
+  [CONVERGED BY SELF-ANCHOR ARENA] 4 failed Arena challenges (<52.5%) vs Champ R10 -> running Official 60.0s 5-finalist Round-Robin Final!
+
+=== OFFICIAL 60.0s FULL-CLOCK FINAL (5 FINALISTS): [10, 13, 11, 14, 12] ===
+[STRICT OFFICIAL 60s FINAL RR: R10 vs R13] {'games': 12, 'decided': 12, 'W': 6, 'D': 0, 'L': 6, 'Tr': 0, 'pct': 50.0, 'peak_c': 56.89600959105883, 'peak_o': 56.91583849233575, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 75, 't_att': 45.66395479533821, 't_def': 47.53835422114935, 'candidate_seconds': 45.66395479533821, 'opponent_seconds': 47.53835422114935}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 79, 't_att': 47.465545904124156, 't_def': 49.78714219422545, 'candidate_seconds': 49.78714219422545, 'opponent_seconds': 47.465545904124156}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 49, 't_att': 36.16893182799686, 't_def': 36.802175816032104, 'candidate_seconds': 36.16893182799686, 'opponent_seconds': 36.802175816032104}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 47, 't_att': 33.679189098184, 't_def': 36.878631341969594, 'candidate_seconds': 36.878631341969594, 'opponent_seconds': 33.679189098184}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 27, 't_att': 20.296960387262516, 't_def': 22.798224127618596, 'candidate_seconds': 20.296960387262516, 'opponent_seconds': 22.798224127618596}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 33, 't_att': 25.122379321837798, 't_def': 27.434887805138715, 'candidate_seconds': 27.434887805138715, 'opponent_seconds': 25.122379321837798}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 39, 't_att': 26.96261878160294, 't_def': 31.01565023791045, 'candidate_seconds': 26.96261878160294, 'opponent_seconds': 31.01565023791045}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 37, 't_att': 26.96114344673697, 't_def': 29.11826628691051, 'candidate_seconds': 29.11826628691051, 'opponent_seconds': 26.96114344673697}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 123, 't_att': 55.29457930289209, 't_def': 55.339509492274374, 'candidate_seconds': 55.29457930289209, 'opponent_seconds': 55.339509492274374}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 179, 't_att': 56.91583849233575, 't_def': 56.89600959105883, 'candidate_seconds': 56.89600959105883, 'opponent_seconds': 56.91583849233575}, {'score': 0.0, 'winner': 'D', 'finished': True, 'plies': 58, 't_att': 41.39327853010036, 't_def': 38.21300121024251, 'candidate_seconds': 41.39327853010036, 'opponent_seconds': 38.21300121024251}, {'score': 1.0, 'winner': 'D', 'finished': True, 'plies': 70, 't_att': 45.93380149791483, 't_def': 43.22578669700306, 'candidate_seconds': 43.22578669700306, 'opponent_seconds': 45.93380149791483}]}
+[STRICT OFFICIAL 60s FINAL RR: R10 vs R11] {'games': 12, 'decided': 12, 'W': 6, 'D': 0, 'L': 6, 'Tr': 0, 'pct': 50.0, 'peak_c': 50.68168870720547, 'peak_o': 50.02279405714944, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 51, 't_att': 35.69735981221311, 't_def': 38.73033759742975, 'candidate_seconds': 35.69735981221311, 'opponent_seconds': 38.73033759742975}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 51, 't_att': 36.53365355706774, 't_def': 39.563310860306956, 'candidate_seconds': 39.563310860306956, 'opponent_seconds': 36.53365355706774}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 65, 't_att': 40.268048395984806, 't_def': 44.169074109289795, 'candidate_seconds': 40.268048395984806, 'opponent_seconds': 44.169074109289795}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 89, 't_att': 50.02279405714944, 't_def': 50.68168870720547, 'candidate_seconds': 50.68168870720547, 'opponent_seconds': 50.02279405714944}, {'score': 0.0, 'winner': 'D', 'finished': True, 'plies': 54, 't_att': 38.73946014337707, 't_def': 35.656250840984285, 'candidate_seconds': 38.73946014337707, 'opponent_seconds': 35.656250840984285}, {'score': 1.0, 'winner': 'D', 'finished': True, 'plies': 44, 't_att': 34.21065864327829, 't_def': 29.585532605298795, 'candidate_seconds': 29.585532605298795, 'opponent_seconds': 34.21065864327829}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 67, 't_att': 42.431403940194286, 't_def': 44.5177971747471, 'candidate_seconds': 42.431403940194286, 'opponent_seconds': 44.5177971747471}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 61, 't_att': 39.08982943405863, 't_def': 41.64305375015829, 'candidate_seconds': 41.64305375015829, 'opponent_seconds': 39.08982943405863}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 41, 't_att': 31.1533106447896, 't_def': 32.904955568839796, 'candidate_seconds': 31.1533106447896, 'opponent_seconds': 32.904955568839796}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 41, 't_att': 31.15624354511965, 't_def': 33.34010411205236, 'candidate_seconds': 33.34010411205236, 'opponent_seconds': 31.15624354511965}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 41, 't_att': 30.96126393706072, 't_def': 31.779851143364795, 'candidate_seconds': 30.96126393706072, 'opponent_seconds': 31.779851143364795}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 61, 't_att': 40.79526793328114, 't_def': 43.35127394460142, 'candidate_seconds': 43.35127394460142, 'opponent_seconds': 40.79526793328114}]}
+Repeated position found
+Repeated position found
+[STRICT OFFICIAL 60s FINAL RR: R10 vs R14] {'games': 12, 'decided': 12, 'W': 6, 'D': 2, 'L': 4, 'Tr': 0, 'pct': 58.333333333333336, 'peak_c': 48.34532597055659, 'peak_o': 49.23284646018874, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 77, 't_att': 45.87299252289813, 't_def': 48.50344662438147, 'candidate_seconds': 45.87299252289813, 'opponent_seconds': 48.50344662438147}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 80, 't_att': 48.122069062199444, 't_def': 48.34532597055659, 'candidate_seconds': 48.34532597055659, 'opponent_seconds': 48.122069062199444}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 31, 't_att': 21.298714254167862, 't_def': 25.774414718034677, 'candidate_seconds': 21.298714254167862, 'opponent_seconds': 25.774414718034677}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 51, 't_att': 36.50966713030357, 't_def': 39.837797098909505, 'candidate_seconds': 39.837797098909505, 'opponent_seconds': 36.50966713030357}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 81, 't_att': 47.721868393942714, 't_def': 49.23284646018874, 'candidate_seconds': 47.721868393942714, 'opponent_seconds': 49.23284646018874}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 55, 't_att': 38.25869055313524, 't_def': 40.423773401998915, 'candidate_seconds': 40.423773401998915, 'opponent_seconds': 38.25869055313524}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 61, 't_att': 40.242775819730014, 't_def': 43.009042386198416, 'candidate_seconds': 40.242775819730014, 'opponent_seconds': 43.009042386198416}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 69, 't_att': 43.44283102673944, 't_def': 44.4603297583526, 'candidate_seconds': 44.4603297583526, 'opponent_seconds': 43.44283102673944}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 28, 't_att': 22.76480823487509, 't_def': 22.88255846197717, 'candidate_seconds': 22.76480823487509, 'opponent_seconds': 22.88255846197717}, {'score': 1.0, 'winner': 'D', 'finished': True, 'plies': 30, 't_att': 25.590284412028268, 't_def': 22.047330303117633, 'candidate_seconds': 22.047330303117633, 'opponent_seconds': 25.590284412028268}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 65, 't_att': 41.863227319088764, 't_def': 44.316357471980155, 'candidate_seconds': 41.863227319088764, 'opponent_seconds': 44.316357471980155}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 65, 't_att': 42.21170946303755, 't_def': 43.9217960574897, 'candidate_seconds': 43.9217960574897, 'opponent_seconds': 42.21170946303755}]}
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+[STRICT OFFICIAL 60s FINAL RR: R10 vs R12] {'games': 12, 'decided': 12, 'W': 4, 'D': 5, 'L': 3, 'Tr': 0, 'pct': 54.166666666666664, 'peak_c': 50.43120763869956, 'peak_o': 49.93085412320215, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 0.5, 'winner': None, 'finished': True, 'plies': 59, 't_att': 41.33752630511299, 't_def': 39.96679084713105, 'candidate_seconds': 41.33752630511299, 'opponent_seconds': 39.96679084713105}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 27, 't_att': 22.770047003868967, 't_def': 21.29319019173272, 'candidate_seconds': 21.29319019173272, 'opponent_seconds': 22.770047003868967}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 39, 't_att': 28.820976935792714, 't_def': 30.273814965970814, 'candidate_seconds': 28.820976935792714, 'opponent_seconds': 30.273814965970814}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 87, 't_att': 49.51392485701945, 't_def': 50.43120763869956, 'candidate_seconds': 50.43120763869956, 'opponent_seconds': 49.51392485701945}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 51, 't_att': 36.091664983774535, 't_def': 37.83308724849485, 'candidate_seconds': 36.091664983774535, 'opponent_seconds': 37.83308724849485}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 75, 't_att': 45.39168481226079, 't_def': 47.414372866158374, 'candidate_seconds': 47.414372866158374, 'opponent_seconds': 45.39168481226079}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 71, 't_att': 44.493476047413424, 't_def': 46.329669526196085, 'candidate_seconds': 44.493476047413424, 'opponent_seconds': 46.329669526196085}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 41, 't_att': 32.07427889283281, 't_def': 30.845111191971228, 'candidate_seconds': 30.845111191971228, 'opponent_seconds': 32.07427889283281}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 81, 't_att': 48.792150398599915, 't_def': 49.93085412320215, 'candidate_seconds': 48.792150398599915, 'opponent_seconds': 49.93085412320215}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 79, 't_att': 47.06057354051154, 't_def': 49.25740274589043, 'candidate_seconds': 49.25740274589043, 'opponent_seconds': 47.06057354051154}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 17, 't_att': 15.602712840191089, 't_def': 13.396028483170085, 'candidate_seconds': 15.602712840191089, 'opponent_seconds': 13.396028483170085}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 17, 't_att': 15.602901755017228, 't_def': 13.395766931120306, 'candidate_seconds': 13.395766931120306, 'opponent_seconds': 15.602901755017228}]}
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+[STRICT OFFICIAL 60s FINAL RR: R13 vs R11] {'games': 12, 'decided': 12, 'W': 3, 'D': 6, 'L': 3, 'Tr': 0, 'pct': 50.0, 'peak_c': 48.08389341039583, 'peak_o': 50.223740357905626, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 0.5, 'winner': None, 'finished': True, 'plies': 15, 't_att': 13.393645577831194, 't_def': 11.701446357998066, 'candidate_seconds': 13.393645577831194, 'opponent_seconds': 11.701446357998066}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 15, 't_att': 13.603450722177513, 't_def': 11.700761458836496, 'candidate_seconds': 11.700761458836496, 'opponent_seconds': 13.603450722177513}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 55, 't_att': 38.39112434873823, 't_def': 40.84384069486987, 'candidate_seconds': 38.39112434873823, 'opponent_seconds': 40.84384069486987}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 43, 't_att': 31.919300572946668, 't_def': 34.15111609187443, 'candidate_seconds': 34.15111609187443, 'opponent_seconds': 31.919300572946668}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 20, 't_att': 17.730993105098605, 't_def': 16.65967421710957, 'candidate_seconds': 17.730993105098605, 'opponent_seconds': 16.65967421710957}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 20, 't_att': 18.818791120080277, 't_def': 16.660663504968397, 'candidate_seconds': 16.660663504968397, 'opponent_seconds': 18.818791120080277}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 37, 't_att': 27.42569670372177, 't_def': 30.01962080586236, 'candidate_seconds': 27.42569670372177, 'opponent_seconds': 30.01962080586236}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 39, 't_att': 28.713612889754586, 't_def': 31.98416290024761, 'candidate_seconds': 31.98416290024761, 'opponent_seconds': 28.713612889754586}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 41, 't_att': 29.673607210163027, 't_def': 31.733755051973276, 'candidate_seconds': 29.673607210163027, 'opponent_seconds': 31.733755051973276}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 41, 't_att': 29.434835000894964, 't_def': 32.04997242405079, 'candidate_seconds': 32.04997242405079, 'opponent_seconds': 29.434835000894964}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 29, 't_att': 24.199120628880337, 't_def': 22.841960198711604, 'candidate_seconds': 24.199120628880337, 'opponent_seconds': 22.841960198711604}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 80, 't_att': 50.223740357905626, 't_def': 48.08389341039583, 'candidate_seconds': 48.08389341039583, 'opponent_seconds': 50.223740357905626}]}
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+[STRICT OFFICIAL 60s FINAL RR: R13 vs R14] {'games': 12, 'decided': 12, 'W': 4, 'D': 4, 'L': 4, 'Tr': 0, 'pct': 50.0, 'peak_c': 49.760863450937904, 'peak_o': 50.85775944113266, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 75, 't_att': 45.670792837045155, 't_def': 47.8629718584707, 'candidate_seconds': 45.670792837045155, 'opponent_seconds': 47.8629718584707}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 73, 't_att': 43.36122920317575, 't_def': 46.12923320988193, 'candidate_seconds': 46.12923320988193, 'opponent_seconds': 43.36122920317575}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 11, 't_att': 9.96996522624977, 't_def': 8.201435046852566, 'candidate_seconds': 9.96996522624977, 'opponent_seconds': 8.201435046852566}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 11, 't_att': 9.969522340223193, 't_def': 8.201722474070266, 'candidate_seconds': 8.201722474070266, 'opponent_seconds': 9.969522340223193}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 85, 't_att': 49.41636759589892, 't_def': 50.85775944113266, 'candidate_seconds': 49.41636759589892, 'opponent_seconds': 50.85775944113266}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 79, 't_att': 47.41540993202943, 't_def': 49.760863450937904, 'candidate_seconds': 49.760863450937904, 'opponent_seconds': 47.41540993202943}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 55, 't_att': 37.30757640430238, 't_def': 41.07887880387716, 'candidate_seconds': 37.30757640430238, 'opponent_seconds': 41.07887880387716}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 61, 't_att': 39.38757549820002, 't_def': 43.40067891799845, 'candidate_seconds': 43.40067891799845, 'opponent_seconds': 39.38757549820002}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 67, 't_att': 43.21763785427902, 't_def': 45.31315266434103, 'candidate_seconds': 43.21763785427902, 'opponent_seconds': 45.31315266434103}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 41, 't_att': 29.64208293694537, 't_def': 32.628346842713654, 'candidate_seconds': 32.628346842713654, 'opponent_seconds': 29.64208293694537}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 19, 't_att': 17.23208713904023, 't_def': 15.048338061082177, 'candidate_seconds': 17.23208713904023, 'opponent_seconds': 15.048338061082177}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 31, 't_att': 26.25896220409777, 't_def': 24.200647554942407, 'candidate_seconds': 24.200647554942407, 'opponent_seconds': 26.25896220409777}]}
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+[STRICT OFFICIAL 60s FINAL RR: R13 vs R12] {'games': 12, 'decided': 12, 'W': 4, 'D': 4, 'L': 4, 'Tr': 0, 'pct': 50.0, 'peak_c': 51.16203803836834, 'peak_o': 51.423874291125685, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 47, 't_att': 33.99827970692422, 't_def': 35.93714274663944, 'candidate_seconds': 33.99827970692422, 'opponent_seconds': 35.93714274663944}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 38, 't_att': 31.882163094589487, 't_def': 29.579939595772885, 'candidate_seconds': 29.579939595772885, 'opponent_seconds': 31.882163094589487}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 91, 't_att': 50.329688503057696, 't_def': 51.423874291125685, 'candidate_seconds': 50.329688503057696, 'opponent_seconds': 51.423874291125685}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 75, 't_att': 46.42029139271472, 't_def': 47.025204081088305, 'candidate_seconds': 47.025204081088305, 'opponent_seconds': 46.42029139271472}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 41, 't_att': 30.598848768044263, 't_def': 32.484377314918675, 'candidate_seconds': 30.598848768044263, 'opponent_seconds': 32.484377314918675}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 39, 't_att': 28.741160841891542, 't_def': 31.883769536740147, 'candidate_seconds': 31.883769536740147, 'opponent_seconds': 28.741160841891542}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 56, 't_att': 42.46573952399194, 't_def': 39.08571982791182, 'candidate_seconds': 42.46573952399194, 'opponent_seconds': 39.08571982791182}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 36, 't_att': 29.16913346282672, 't_def': 28.285526108229533, 'candidate_seconds': 28.285526108229533, 'opponent_seconds': 29.16913346282672}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 49, 't_att': 35.54169465228915, 't_def': 36.967729369411245, 'candidate_seconds': 35.54169465228915, 'opponent_seconds': 36.967729369411245}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 91, 't_att': 50.185945143108256, 't_def': 51.16203803836834, 'candidate_seconds': 51.16203803836834, 'opponent_seconds': 50.185945143108256}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 32, 't_att': 26.83700477401726, 't_def': 25.596357572008856, 'candidate_seconds': 26.83700477401726, 'opponent_seconds': 25.596357572008856}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 71, 't_att': 44.83935786294751, 't_def': 46.2475250599673, 'candidate_seconds': 46.2475250599673, 'opponent_seconds': 44.83935786294751}]}
+[STRICT OFFICIAL 60s FINAL RR: R11 vs R14] {'games': 12, 'decided': 12, 'W': 6, 'D': 0, 'L': 6, 'Tr': 0, 'pct': 50.0, 'peak_c': 52.96306698699482, 'peak_o': 52.65218221955001, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 57, 't_att': 37.30170138797257, 't_def': 39.93046253081411, 'candidate_seconds': 37.30170138797257, 'opponent_seconds': 39.93046253081411}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 57, 't_att': 39.47926820802968, 't_def': 40.21256694663316, 'candidate_seconds': 40.21256694663316, 'opponent_seconds': 39.47926820802968}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 95, 't_att': 50.97534901171457, 't_def': 52.19121785869356, 'candidate_seconds': 50.97534901171457, 'opponent_seconds': 52.19121785869356}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 103, 't_att': 52.65218221955001, 't_def': 52.96306698699482, 'candidate_seconds': 52.96306698699482, 'opponent_seconds': 52.65218221955001}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 57, 't_att': 39.1512184406165, 't_def': 41.913371138158254, 'candidate_seconds': 39.1512184406165, 'opponent_seconds': 41.913371138158254}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 83, 't_att': 48.26923539605923, 't_def': 49.38585499837063, 'candidate_seconds': 49.38585499837063, 'opponent_seconds': 48.26923539605923}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 63, 't_att': 42.642349741072394, 't_def': 44.52156447712332, 'candidate_seconds': 42.642349741072394, 'opponent_seconds': 44.52156447712332}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 63, 't_att': 39.97220556426328, 't_def': 43.12457932939287, 'candidate_seconds': 43.12457932939287, 'opponent_seconds': 39.97220556426328}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 43, 't_att': 30.843622885178775, 't_def': 34.29251982178539, 'candidate_seconds': 30.843622885178775, 'opponent_seconds': 34.29251982178539}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 65, 't_att': 41.92150371090975, 't_def': 44.08847765030805, 'candidate_seconds': 44.08847765030805, 'opponent_seconds': 41.92150371090975}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 43, 't_att': 30.84479673986789, 't_def': 33.949413322261535, 'candidate_seconds': 30.84479673986789, 'opponent_seconds': 33.949413322261535}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 75, 't_att': 46.13883738790173, 't_def': 47.16428028419614, 'candidate_seconds': 47.16428028419614, 'opponent_seconds': 46.13883738790173}]}
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+[STRICT OFFICIAL 60s FINAL RR: R11 vs R12] {'games': 12, 'decided': 12, 'W': 4, 'D': 5, 'L': 3, 'Tr': 0, 'pct': 54.166666666666664, 'peak_c': 53.79762181814294, 'peak_o': 53.72063162107952, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 89, 't_att': 50.5023475731723, 't_def': 50.99808165477589, 'candidate_seconds': 50.5023475731723, 'opponent_seconds': 50.99808165477589}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 89, 't_att': 49.84117618622258, 't_def': 51.26756770478096, 'candidate_seconds': 51.26756770478096, 'opponent_seconds': 49.84117618622258}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 67, 't_att': 41.637180162011646, 't_def': 43.49030358507298, 'candidate_seconds': 41.637180162011646, 'opponent_seconds': 43.49030358507298}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 69, 't_att': 43.57062824140303, 't_def': 45.67756545287557, 'candidate_seconds': 45.67756545287557, 'opponent_seconds': 43.57062824140303}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 107, 't_att': 53.79762181814294, 't_def': 53.72063162107952, 'candidate_seconds': 53.79762181814294, 'opponent_seconds': 53.72063162107952}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 38, 't_att': 29.582975840079598, 't_def': 29.84979534742888, 'candidate_seconds': 29.84979534742888, 'opponent_seconds': 29.582975840079598}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 62, 't_att': 45.44178391236346, 't_def': 41.95635895500891, 'candidate_seconds': 45.44178391236346, 'opponent_seconds': 41.95635895500891}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 54, 't_att': 41.0489559227135, 't_def': 38.186676269280724, 'candidate_seconds': 38.186676269280724, 'opponent_seconds': 41.0489559227135}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 15, 't_att': 13.393001611926593, 't_def': 11.702735579921864, 'candidate_seconds': 13.393001611926593, 'opponent_seconds': 11.702735579921864}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 15, 't_att': 13.393179709091783, 't_def': 11.701229089987464, 'candidate_seconds': 11.701229089987464, 'opponent_seconds': 13.393179709091783}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 65, 't_att': 41.60668444808107, 't_def': 44.02906023489777, 'candidate_seconds': 41.60668444808107, 'opponent_seconds': 44.02906023489777}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 55, 't_att': 36.34797173808329, 't_def': 39.60747557727154, 'candidate_seconds': 39.60747557727154, 'opponent_seconds': 36.34797173808329}]}
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+Repeated position found
+[STRICT OFFICIAL 60s FINAL RR: R14 vs R12] {'games': 12, 'decided': 12, 'W': 3, 'D': 5, 'L': 4, 'Tr': 0, 'pct': 45.833333333333336, 'peak_c': 50.19583370129112, 'peak_o': 49.95517729665153, 'faults_c': 0, 'faults_o': 0, 'overruns': 0, 'match_reports': [{'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 81, 't_att': 47.931051199906506, 't_def': 48.96739649749361, 'candidate_seconds': 47.931051199906506, 'opponent_seconds': 48.96739649749361}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 67, 't_att': 41.93385846063029, 't_def': 45.103062116890214, 'candidate_seconds': 45.103062116890214, 'opponent_seconds': 41.93385846063029}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 63, 't_att': 42.19115713820793, 't_def': 42.79686322796624, 'candidate_seconds': 42.19115713820793, 'opponent_seconds': 42.79686322796624}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 57, 't_att': 37.3002943508327, 't_def': 39.953676759731025, 'candidate_seconds': 39.953676759731025, 'opponent_seconds': 37.3002943508327}, {'score': 1.0, 'winner': 'A', 'finished': True, 'plies': 61, 't_att': 40.07734939653892, 't_def': 41.643357449327596, 'candidate_seconds': 40.07734939653892, 'opponent_seconds': 41.643357449327596}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 87, 't_att': 49.95517729665153, 't_def': 50.19583370129112, 'candidate_seconds': 50.19583370129112, 'opponent_seconds': 49.95517729665153}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 21, 't_att': 18.23657168901991, 't_def': 16.662056652014144, 'candidate_seconds': 18.23657168901991, 'opponent_seconds': 16.662056652014144}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 27, 't_att': 23.487372481031343, 't_def': 21.294558113906533, 'candidate_seconds': 21.294558113906533, 'opponent_seconds': 23.487372481031343}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 51, 't_att': 37.62143835669849, 't_def': 36.476961128995754, 'candidate_seconds': 37.62143835669849, 'opponent_seconds': 36.476961128995754}, {'score': 0.0, 'winner': 'A', 'finished': True, 'plies': 63, 't_att': 39.96133512631059, 't_def': 42.46444404486101, 'candidate_seconds': 42.46444404486101, 'opponent_seconds': 39.96133512631059}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 19, 't_att': 16.666355333756655, 't_def': 15.04845105111599, 'candidate_seconds': 16.666355333756655, 'opponent_seconds': 15.04845105111599}, {'score': 0.5, 'winner': None, 'finished': True, 'plies': 31, 't_att': 26.359707219176926, 't_def': 24.19554077880457, 'candidate_seconds': 24.19554077880457, 'opponent_seconds': 26.359707219176926}]}
+  [60s FINAL WINNER] R10 (53.12%, 25.5/48)
+
+=== UNIFIED self-anchor ResNet-MCTS ARENA COMPLETE in 36533.6s | CHAMPION=stage3_MCTS_ResNet_weights_r10.npz -> outputs/stage3/stage3_results.json ===

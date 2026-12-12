@@ -1,0 +1,601 @@
+# Group 01: reproducible Tablut training and submission
+
+## 1. Overview and submission directory architecture
+
+This directory contains the complete four-stage recipe for a Tablut player. A small central processing unit (CPU) evaluator learns from self-play, teaches a larger neural network, and remains available as the final player's CPU fallback. The larger network improves through its own tree-search games. The exporter combines the two inference engines into one Python player with two adjacent weight files.
+
+### Quick navigation
+
+| Task | Jump to |
+|---|---|
+| Understand the system | [Design rationale](#2-why-we-built-it-this-way) · [Technical stage descriptions](#3-what-each-stage-does-and-how) |
+| Prepare the machine | [Environment](#4-exact-official-python-312-environment-jc4004_eval) |
+| Run the pipeline | [Step-by-Step Runbook](#step-by-step-runbook) · [Stage contracts](#stage-contracts) |
+| Test and submit | [Local matches and packaging](#local-matches-and-packaging) · [Troubleshooting](#6-troubleshooting-and-common-pitfalls) |
+
+### Four-stage pipeline at a glance
+
+Stage 2 has two operational steps. Each arrow below carries the selected checkpoint, rather than simply the newest checkpoint.
+
+```mermaid
+flowchart TB
+    S1["Stage 1: CPU self-play and selection; owner: outputs/stage1/ (CPU weights and pools)"]
+    S2A["Stage 2a: CPU teacher distillation; owner: outputs/stage2/ (flat dataset and CSR archive)"]
+    S2B["Stage 2b: GPU supervised pretraining; owner: outputs/stage2/ (pretrained ResNet)"]
+    S3["Stage 3: GPU self-play and selection; owner: outputs/stage3/ (ResNet weights and pools)"]
+    S4["Stage 4: export and five verification gates; evidence: outputs/stage4/stage4_audit.json"]
+    E["Adjacent deployment files: Team01.py, Team01_MCTS_ResNet_weights.npz, Team01_PVS_NNUE_weights.npz"]
+    R{"Untimed startup: GPU available and both throughput thresholds met?"}
+    G["GPU: ResNet-MCTS"]
+    C["CPU: PVS-NNUE"]
+    S1 -->|"selected CPU checkpoint"| S2A
+    S2A --> S2B
+    S2B -->|"exact round 0"| S3
+    S1 -->|"CPU checkpoint read in place"| S3
+    S3 -->|"selected ResNet checkpoint"| S4
+    S1 -->|"selected CPU checkpoint"| S4
+    S4 --> E --> R
+    R -->|"Yes"| G
+    R -->|"No / CPU only"| C
+    G -->|"Two consecutive qualifying slow moves"| C
+```
+
+The tree below describes the completed delivery. Checkpoints, datasets, the player, the report, and the zip are generated or prepared separately; their listing is not a claim that training has already run. `gen{gen:02d}` and `r{rnd:02d}` denote two-digit generation and round numbers, respectively (for example, `gen01` and `r01`).
+
+```text
+Bifrost-RL/
+├── Team01.py                               exported player
+├── Team01_MCTS_ResNet_weights.npz          exact Stage 3 ResNet checkpoint
+├── Team01_PVS_NNUE_weights.npz             exact Stage 1 CPU evaluator checkpoint
+├── Team01.pdf / Report01.pdf               one report, named for the submission destination
+├── train.zip                               packaged training directory
+└── train/
+    ├── README.md
+    ├── stage1_train_pvs.py           CPU self-play, evaluator training, selection
+    ├── stage2_distill.py             teacher dataset and complete game archive
+    ├── stage2_train_resnet.py        supervised neural-network pretraining
+    ├── stage3_train_mcts.py          neural-network self-play and selection
+    ├── stage4_export.py              deployment assembly and five verification gates
+    ├── pvs_engine.py                 CPU rules, search, incremental evaluator
+    ├── openings.py                   balanced legal opening generation
+    ├── encoding.py                   board/action encoding and symmetry transforms
+    ├── resnet.py                     residual network and weight input/output
+    ├── mcts_core.py                  batched tree-search kernels
+    ├── mcts_selfplay.py              concurrent self-play games
+    ├── mcts_trainer.py               training and inference helpers
+    ├── throughput.py                 measured hardware routing
+    ├── eval_harness.py               legality, clock and match verification
+    └── outputs/
+        ├── stage1/
+        │   ├── stage1.log
+        │   ├── stage1_results.json
+        │   ├── stage1_PVS_NNUE_weights_gen0_handcrafted.npz
+        │   ├── stage1_PVS_NNUE_weights_gen{gen:02d}.npz
+        │   └── stage1_PVS_NNUE_pool_gen{gen:02d}.npz
+        ├── stage2/
+        │   ├── stage2_distill.log
+        │   ├── stage2_resnet.log
+        │   ├── stage2_policy_dataset.npz
+        │   ├── stage2_policy_dataset_games_lossless.npz
+        │   ├── stage2_distill_meta.json
+        │   ├── stage2_MCTS_ResNet_weights_pretrained.npz
+        │   └── stage2_MCTS_ResNet_results.json
+        ├── stage3/
+        │   ├── stage3.log
+        │   ├── stage3_results.json
+        │   ├── stage3_MCTS_ResNet_weights_r{rnd:02d}.npz
+        │   └── stage3_MCTS_ResNet_pool_r{rnd:02d}.npz
+        └── stage4/
+            ├── stage4.log
+            └── stage4_audit.json
+```
+
+There are exactly 14 Python modules in `train/`. The two report names above describe a naming discrepancy between the upload instructions and the PDF specification, not two different reports: use the same final report under the name required by the relevant submission destination.
+
+## 2. Why we built it this way
+
+### Why a CPU teacher first, then GPU reinforcement learning
+
+Fast CPU PVS-NNUE search supplies deep tactical supervision cheaply, giving the GPU ResNet useful policy and value estimates before expensive cold-start MCTS self-play. Stage 3 then learns from its own searches and outcomes without old teacher constraints, leaving room to surpass the teacher; the CPU engine remains a tactical guard and a fallback without a suitable GPU.
+
+Training advances from each candidate because rolling back after noisy, draw-heavy arena results can stall learning; champion selection remains separate. Uniform `sw=1.0` and search draw value `0.0` preserve calibration, whereas outcome-frequency reweighting or fixed draw penalties shift the learning target. Keeping a teacher Kullback–Leibler (KL) divergence penalty or parameter anchor in Stage 3 would constrain improvement toward the teacher's behavior. The GPU opening mix uses 50% initial positions and 50% legal two-ply starts because deep random four-ply starts inject less realistic noise. Lossless CSR archives accompany the flat training table because flat-only storage irreversibly discards trajectories and filtered moves.
+
+### Start from scratch and preserve the evidence
+
+No historical model weights are bundled. Generation 0 is written from explicit handcrafted evaluation constants with neural contribution `nn_scale=0.0`. Stage 1 learns its neural parameters from newly generated games; Stage 2 initializes a new residual network and trains it on the selected Stage 1 teacher's data. Stage 3 round 0 is exactly that pretrained Stage 2 checkpoint. All later stages require explicit input weight paths. An engine constructed without a weight source raises a clear error.
+
+Seeds, search budgets, hashes, configuration and checkpoints make the recipe reproducible on a new machine. Exact floating-point training results can depend on GPU and library behavior; the recorded inputs and settings allow the experiment to be repeated and checked. Every generation's or round's pool and checkpoint stays on disk even though training uses only the latest three pools. Results store artifact paths relative to their results directory, including references to adjacent stages. Move the whole folder together and rerun the same commands to resume at the new location; checkpoint hashes still verify the actual inputs.
+
+### Match the official game, including search history
+
+`Tablut.py` is the authority for legal moves and outcomes. The king escapes at any edge square. A second occurrence of a position, including the player to move, is a draw; a player without a legal move also draws. Capturing the king on the castle requires four attacking neighbors. Adjacent to the castle, capture requires the other three sides, with the castle providing the fourth side. Away from that region the ordinary capture rules apply.
+
+Principal Variation Search (PVS) is a CPU tree-search method that examines the most promising continuation first, then tests alternatives with narrow score bounds to avoid unnecessary work. A transposition table caches positions reached through different move orders. A repeated-position draw depends on the path used to reach a board, so board identity alone cannot safely cache that result. The search tracks path history and repetition-tainted results, preventing a draw seen on one path from contaminating another path's cached score.
+
+### Keep probabilities meaningful
+
+Every training sample has weight `1.0`, across wins, draws, losses and unfinished games. A proper scoring loss rewards accurate probabilities without changing the relative importance of outcomes based on their frequency. Draws have zero value in the zero-sum search scale: an attacker win is `+1`, a defender win `-1`, and a draw `0`. A game stopped at the training length limit is marked `2`, separately from a true draw, and receives a search-based estimate rather than an invented draw label.
+
+The square board has eight symmetries: four rotations and each rotation's mirror image. In Stage 1 and Stage 2b, training and validation are split by entire D4 symmetry groups. Stage 3 trains on replay pools without a validation split. Thus a rotated or mirrored copy of a training board cannot appear in validation and inflate the apparent generalization score. The standard initial board's group is pinned to training so the model always learns the main starting position.
+
+### Save games and training rows separately
+
+The complete archive retains every move of every game, including opening moves and positions unsuitable for supervised training. Its compact offset arrays identify each game's slice without repeating full boards. A separate position table filters unreliable searches and deduplicates identical `(board, turn)` pairs. That table is convenient for training; the complete archive is suitable for replay, independent analysis and dataset publication. The filtered table cannot reconstruct the original games.
+
+### Let actual hardware choose the engine
+
+During untimed player initialization, the exported player measures actual CPU and GPU throughput. It routes sufficiently strong GPUs to Residual Network–Monte Carlo Tree Search (ResNet-MCTS) and weak GPUs or CPU-only machines to PVS with an efficiently updatable neural evaluator (NNUE). A residual network adds learned corrections to intermediate features, helping a deep model train. Monte Carlo Tree Search (MCTS) repeatedly explores candidate continuations and uses network probabilities and values to direct search effort.
+
+NNUE maintains sums of board features and updates only features affected by each move, avoiding a full network recomputation at every search node. Its small size suits deep CPU search. The larger network benefits from evaluating many boards together on a graphics processing unit (GPU), which performs many numerical operations in parallel. This combination avoids assuming the grading machine resembles the training machine.
+
+All deployment weights are ordinary NumPy arrays loaded with `allow_pickle=False`, so no serialized Python objects are required. The player finds companion archives relative to `__file__`, its own source location, rather than the current working directory. Renaming the player and both companion files consistently preserves lookup.
+
+## 3. What each stage does and how
+
+### Stage 1 — CPU self-play and evaluator training
+
+Run `stage1_train_pvs.py`. Each board row fits in a 9-bit bitboard: a bit says whether a square is occupied by a given piece type. Bit operations make rook-like move generation efficient. Search state uses preallocated flat one-dimensional NumPy buffers compiled with Numba, which translates the numerical kernels to machine code. Search reuses these buffers instead of allocating temporary Python objects at each node. The transposition table includes the path-awareness described above.
+
+**Search mechanisms (`pvs_engine.py`).** Iterative deepening reuses previous results, with aspiration windows around a cached score that widen when needed. At the horizon, five-ply capture/escape quiescence follows tactical continuations instead of stopping in an unstable position. Threat extensions give urgent king threats extra depth. Null-move pruning tests whether even passing would preserve a cutoff, with verification at deeper nodes; shallow reverse-futility, razoring and futility pruning avoid unpromising work. Late-move reductions (LMR) search lower-ranked quiet moves less deeply, then re-search promising results. Move ordering favors the transposition-table (TT) move, tactical moves, killers (previous cutoff moves), countermoves and accumulated history scores. TT score reuse checks repetition history and path context so a path-dependent draw cannot become a universal position score.
+
+The king-aware NNUE evaluator has 21,938 float slots in the packed evaluator (21,922 learned parameters, `nn_scale`, and 15 alignment-padding slots) and two output buckets: one for the king outside the castle region, one for the king in that region. A bucket is a small output parameter bank specialized for that capture regime. The implementation processes four hidden units per loop iteration to reduce loop overhead; this four-way unrolling does not create four parameter buckets. Incremental accumulator updates add and subtract the moved or captured pieces' feature contributions. Generation 0 disables the neural contribution and uses the handcrafted evaluator cleanly.
+
+**Evaluator computation.** The 243 binary piece-square inputs (three piece classes × 81 squares) feed a 64-dimensional incrementally updated accumulator. Its squared clipped-ReLU output, `clip(x, 0, 1)^2`, joins 32 normalized handcrafted tactical features to form 96 inputs. These features describe material, king mobility/escape routes, capture and surround threats, positional control, vulnerable pieces and turn indicators; counts use fixed feature-specific scales while flags remain indicators. Each of two king-zone buckets computes `96 -> 32 -> 1`, with squared clipped-ReLU at the hidden layer. The attacker-perspective non-mate score is `dot(tactical_features, tactical_weights) + fork_term + 2200 * tanh(neural_output)`; immediate tactical wins take precedence, and search converts to the side-to-move perspective. Generation 0 sets `nn_scale=0.0`; there are 21,938 float slots in the packed evaluator (21,922 learned parameters, `nn_scale`, and 15 alignment-padding slots).
+
+Balanced opening generation starts with all 561 symmetry-unique prefixes of length zero, one or two plies. A ply means one player's move. Additional three- and four-ply openings must lie within an inclusive evaluation window centered on the calibrated same-ply reference median: `±450 cp` for generation 0 and `±300 cp` for generation ≥1. Here `cp` is the evaluator's centipawn-style score unit, used to reject strongly unbalanced openings; Tablut has no pawns or literal pawn exchange rate.
+
+After the 561 prefixes, the remaining quota is split 25% three-ply / 75% four-ply (integer rounding), distributed across the ten first-move families. `openings.py` calibrates same-ply reference medians and filters candidates with completed depth-2 searches, a 50,000-node cap and zero repetition score. Emitted starts are D4-unique. The inclusive windows above apply to distance from that reference, rather than absolute score zero; an unfilled in-window quota raises an error instead of admitting out-of-window starts.
+
+Training games use deterministic depth-8 search with a 280,000-node cap, without a wall-clock deadline. The game is truncated after 160 searched plies; the opening prefix is separate. Truncation uses outcome `2`, while true draws use `0`. Only positions with `completed_depth >= 2` enter the training pool. Each generation trains from the latest three generation pools, while all pools and checkpoints remain on disk.
+
+**Learning (`stage1_train_pvs.py`).** Merge the latest three pools, keep the latest occurrence of each exact `(board, turn)` pair, and retain at most 420,000 positions. A permanent D4-equivalence hash assignment reserves approximately 12% for validation across generations, with the initial-board class pinned to training. Write `sigmoid(x)=1/(1+exp(-x))` and let `clip` bound its first argument. The search target is `p_q = sigmoid(clip(q_att / 520, -20, 20))`; the final target is `(1-lam)*p_q + lam*p_outcome`, where attacker-win/draw/defender-win probabilities are `1/0.5/0`. Use `lam=0.0` for unfinished outcome `2`, `0.25` for draw `0`, and `clip(0.50 + 0.35*ply_frac, 0.50, 0.85)` for decisive outcomes. Here `ply_frac` measures progress through the searched continuation.
+
+The loss is uniform binary cross-entropy (BCE) on score/520, plus `1e-6 * mean((tac_w - handcrafted_anchor)^2)` and `0.02 * bucket_consistency`; consistency sums mean squared differences between the two buckets' corresponding hidden/output weights and biases. AdamW separates neural parameters (`weight_decay=7e-4`) from `tac_w` (`weight_decay=0`, initial LR `0.40` without a learned neural warm start, otherwise `0.25`). Training uses batch 2048, two shuffled passes per epoch, random D4 augmentation, dropout `0.05`, gradient-norm clip `2.0`, and cosine scheduling with floor `0.03 * lr_nn` for both groups. Select the lowest validation-BCE checkpoint.
+
+| Generation | Neural LR / epochs |
+|---|---|
+| 1–4 | `1.5e-3/24`, `1e-3/22`, `6e-4/20`, `4e-4/20` |
+| 5–8 | `3e-4/18`, `2.2e-4/18`, `1.8e-4/18`, `1.5e-4/18` |
+| 9–12 | `1.2e-4/18`, `1e-4/18`, `9e-5/18`, `8e-5/18` |
+| 13–16 | `7e-5/18`, `6e-5/18`, `5e-5/18`, `4e-5/18` |
+| Later generation `g` | `max(3e-5, round(4e-5 * 0.92^(g-16), 7)) / 18` |
+
+Before publishing, compare PyTorch and compiled Numba scores on up to 200 validation rows, excluding mate scores: at least one non-mate comparison must exist and the maximum difference must be `<= 1 cp`. This checks inference parity separately from model quality.
+
+Training progresses from every newly trained candidate, even when it fails its champion challenge. Champion selection is a separate self-anchor process: each new model is compared against the current best checkpoint (the champion) from the same training run. Generation 4 establishes the inaugural champion. Each subsequent candidate plays 100 games at 120 milliseconds per move. A score of at least 55% promotes the candidate and resets failures; `[52.5%, 55%)` protects the candidate's progress by retaining the champion and leaving the failure count unchanged; below 52.5% increments the failure count. A match score counts a win as one and a draw as half. No decided games counts as a failed challenge. Stop after four accumulated failures since the last promotion (with protected challenges leaving the failure counter unchanged), no earlier than generation 10, with an absolute cap of generation 40.
+
+The final round-robin has up to five distinct finalists: the final arena champion plus the top four post-champion challengers, ranked directly by descending arena score `(pct, elo, generation)` against that champion. Only if a generation ceiling stops training before four post-champion challenges complete, remaining slots are filled from distinct earlier records by descending anchored cumulative Elo, then generation. Anchored Elo adds each arena Elo difference to its opponent champion's cumulative Elo, starting at zero for the inaugural champion. Gen 0 remains the initial baseline. The five finalists play 10 pairings of 12 games (120 official games) with the official 60.0-second total clock per player and no artificial ply cap. Smaller histories use fewer finalists without duplicates. Its winner is recorded as `selected_weights`; use that checkpoint downstream. Finalists, standings and matches are saved under `final_official_60s_round_robin`.
+
+### Stage 2a — teacher distillation into two datasets
+
+Run `stage2_distill.py` with the selected CPU checkpoint. The default is 16,000 games using deterministic depth-8 / 280,000-node teacher search and the same balanced opening approach. Distillation means recording the teacher's move choices and position estimates so the larger network can learn them efficiently.
+
+`stage2_policy_dataset.npz` contains the flat training arrays `boards`, `turns`, `best_pi`, `q_att`, `outcomes`, `ply_frac`, and `gids`. It includes only non-mate positions with completed depth at least two and deduplicates exact `(board, turn)` pairs, keeping their first occurrence. `q_att` is the attacker-perspective teacher estimate; `best_pi` is the chosen action index. Outcome `1` means attacker win, `-1` defender win, `0` official draw, and `2` unfinished truncation. Opening positions absent from this table still exist in the complete archive.
+
+`stage2_policy_dataset_games_lossless.npz` uses a compressed sparse row (CSR) style layout: one concatenated move stream and offsets marking game boundaries. It is lossless with respect to the played moves, so replay starts from the initial board for every game. Let `G` be the game count and `M` the total number of played moves.
+
+| Array | dtype and shape | Meaning |
+|---|---|---|
+| `game_offsets` | `int32`, `(G+1,)` | Game `g` occupies `[game_offsets[g]:game_offsets[g+1]]` |
+| `game_open_plies` | `int8`, `(G,)` | Number of opening-prefix plies in each game |
+| `game_open_cat` | `int8`, `(G,)` | Opening category: `0` initial, `1` one ply, `2` two plies, `3` balanced three plies, `4` balanced four plies |
+| `game_outcome` | `int8`, `(G,)` | Attacker-perspective outcome `1`, `-1`, `0`, or `2` |
+| `game_term_reason` | `int8`, `(G,)` | Termination code from the table below |
+| `played_moves` | `int16`, `(M,)` | Exact played move encoded as `source_square * 81 + destination_square` |
+| `teacher_best_pi` | `int16`, `(M,)` | Teacher action index; `-1` for unsearched opening moves and forced single-legal-move continuations |
+| `teacher_q_att` | `float32`, `(M,)` | Attacker-perspective raw CPU evaluator centipawn-like score units; opening placeholder `0.0` |
+| `teacher_depth` | `int8`, `(M,)` | Completed search depth; opening placeholder `0` |
+| `valid_mask` | `uint8`, `(M,)` | Whether this move's pre-move position qualifies for flat training |
+| `meta_json` | NumPy Unicode scalar | JSON schema, teacher hash, search settings and opening provenance |
+
+| Termination code | Meaning |
+|---|---|
+| `0` | King captured; attacker win |
+| `1` | King reached an edge; defender win |
+| `2` | Fewer than two attackers remain; defender win |
+| `3` | Second occurrence of the position; draw |
+| `4` | No legal move; draw |
+| `5` | Training's searched-ply cap; unfinished outcome `2` |
+
+Within each slice, the first `game_open_plies[g]` entries are the opening. Teacher values and `valid_mask` refer to the position **before** `played_moves[i]`. Preserve the metadata and the full archive when publishing the dataset; publishing only the deduplicated flat rows loses game ordering and filtered moves. The schema records the zero-based termination-code convention.
+
+This ten-line replay example runs from `train/` with `PYTHONPATH=.:..:../..`, needs no model weights, and reconstructs each move using the official game's rules. Square indices are row-major from 0 to 80.
+
+```python
+import numpy as np
+from Tablut import Tablut
+z = np.load("outputs/stage2/stage2_policy_dataset_games_lossless.npz", allow_pickle=False)
+for g in range(len(z["game_outcome"])):
+    game, attacker = Tablut(), True
+    lo, hi = map(int, z["game_offsets"][g:g + 2])
+    for packed in z["played_moves"][lo:hi]:
+        src, dst = divmod(int(packed), 81)
+        if not game.make_move(attacker, [[src // 9, src % 9], [dst // 9, dst % 9]]): raise RuntimeError("Illegal archived move")
+        attacker = not attacker
+```
+
+Run that snippet with `PYTHONPATH=.:..:../..` so `from Tablut import Tablut` works automatically with the official rules in any of the three supported locations: `train/`, its parent `..`, or its grandparent `../..`.
+
+### Stage 2b — supervised residual-network pretraining
+
+Run `stage2_train_resnet.py` on the flat dataset. The board becomes ten 9×9 feature planes: attacker occupancy, defender occupancy, king occupancy, castle occupancy, edge squares, castle-region squares, clear king escape rays, player to move, attacker count divided by 16, and defender count divided by 8. A feature plane is a board-sized grid containing one kind of information; counts and turn indicators are repeated across the grid. The action space has 2,592 slots: 81 source squares × four orthogonal directions × eight distances. Illegal actions are excluded when constructing search priors; supervised policy cross-entropy is computed over all 2,592 policy logits. The encoding transforms exactly with all eight board symmetries: rotating a board and its actions produces the same transformed move. This equivariance prevents symmetry augmentation from teaching inconsistent labels.
+
+The network has ten residual blocks with 128 channels (`10×128`). KataGo-style global pooling summarizes channels using their board-wide mean and maximum and feeds that context back into local features. This lets the model connect distant edge-escape threats and encirclement patterns across the 9×9 board without requiring every local convolution to discover those relationships alone.
+
+**Exact architecture (`resnet.py`).** A 3×3 convolution + batch normalization (BN) + ReLU stem feeds ten 128-channel residual blocks. Each block uses 3×3 convolution + BN + ReLU, then 3×3 convolution + BN, residual addition and ReLU. Only zero-based blocks 3 and 7 pool the first 32 channels: board-wide mean and max concatenate into 64 values, projected `64 -> 128` and broadcast back into the block. The policy head uses 1×1 convolutions `128 -> 64 -> 32` (BN/ReLU after the first), yielding `32 × 81 = 2,592` logits. The value head uses spatial 1×1 convolution `128 -> 16` with BN/ReLU, flattens to 1296, then computes `1296 -> 128 -> 3` with ReLU after the hidden layer. WDL logits are ordered `[Attacker, Draw, Defender]`.
+
+**Targets and optimization (`stage2_train_resnet.py`).** In CPU score units, set `p = sigmoid(clip(q_att/520, -20, 20))`, `d = 0.16 * exp(-(q_att/380)^2)` and `wdl_q = [p*(1-d), d, (1-p)*(1-d)]`. Blend with the one-hot outcome as `(1-lam)*wdl_q + lam*wdl_outcome`, then normalize; Stage 2 blend coefficients appear below. Reserve 10% of D4 classes for validation, pinning the initial class to training. Use random D4 augmentation, batch 512, AdamW `lr=1.5e-3`, `weight_decay=2e-4`, cosine minimum LR `3e-5`, gradient-norm clip `2.0`, and uniform `sw=1.0`. Training loss is `WDL_CE + 0.65 * policy_CE`, where CE means cross-entropy. Run all 50 epochs and select the minimum `val_bce + 0.30 * pol_ce`; validation BCE compares scalar `P(Attacker) + 0.5*P(Draw)` against the corresponding scalar target.
+
+Export stores multidimensional float tensors in FP16 and one-dimensional biases/BN statistics in FP32. Before publication, reload the archive and compare up to 64 validation rows: all outputs must be finite, with maximum policy-logit difference `<= 0.25` and value-logit difference `<= 0.05`.
+
+Pretraining runs for 50 epochs, passes through the dataset, with cosine annealing: the learning rate decreases smoothly along a cosine curve to refine the model late in training. Symmetry-grouped train/validation splitting and initial-board pinning prevent leakage. The output is `stage2_MCTS_ResNet_weights_pretrained.npz`. This file serves directly as Stage 3 round 0, the starting checkpoint, rather than requiring another randomly initialized round or a separate hidden model.
+
+### Stage 3 — GPU self-play and improvement
+
+Run `stage3_train_mcts.py`. A continuous pool keeps 256 games active concurrently, replacing completed games as they finish. GPU evaluation batches leaves from different games to keep the device busy. Defaults are 4,096 games per round and 1024 simulations per move (`--n-sims=1024`). Stage 2 distills a strong deterministic Depth-8 CPU teacher. The 1,024-simulation budget gives Stage 3 GPU self-play enough lookahead to surpass the distilled horizon and sustain reinforcement learning progress where shallower budgets plateau early. Each simulation follows a search path, evaluates a leaf, and backs up its value to guide future visits. Draw value is `0.0`. Each move resets its search tree: 1024 simulations allocate at most 1025 nodes, within the 1280-node buffer. The edge buffer reserves `1280 * 256 = 327680` entries because legal branching can exceed 128; the previous 131072 entries could silently skip expansions. At 256 concurrent games, this edge reserve uses about 864 MiB more host memory.
+
+**Tree search (`mcts_core.py`, `mcts_selfplay.py`).** A softmax over legal moves supplies priors. Predictor Upper Confidence bounds for Trees (PUCT), a policy-guided exploration rule, selects the largest `Q + c_puct * prior * sqrt(parent_visits + 1) / (1 + effective_visits)`, with `c_puct=1.75`. For an unvisited edge, first-play urgency (FPU) starts from the parent's visit-weighted mean minus `fpu_red=0.22` (or `-0.22` without visited children), floored at `-1`. In production's within-tree batches of 32 leaves, virtual loss reserves each selected edge: effective visits include reservations and Q subtracts their loss. Backup removes reservations, adds the evaluated value and flips its sign each ply to match the next player's perspective. Self-play instead collects one leaf per active game across 256 concurrent slots.
+
+Production/evaluation preallocates 262,144 nodes and 8,388,608 edges per tree. Depth buffers have capacity 96; selection traverses while depth is below `96-2`. Self-play uses smaller per-slot trees of 1,280 nodes and 327,680 edges (1,280 × 256), keeping many games active within a practical memory budget.
+
+Half of games start from the standard initial board, and half use legal two-ply openings formed by uniformly choosing one legal move at each ply. This keeps the main line well represented while exploring many nearby alternatives. At the default game count, the latter sampling covers approximately 97.6% of the 550 symmetry-unique two-ply positions, without injecting deep random opening noise. The percentage is expected coverage, not a promise that every round visits precisely that fraction.
+
+Dirichlet exploration noise is a random probability vector mixed into the root's move preferences so self-play tries alternatives. The mixture is 75% network prior + 25% Dirichlet noise. Its concentration adapts to the number of legal moves: `alpha = 16 / n_legal`, keeping total concentration stable as branching changes. Move-selection temperature controls randomness and decreases smoothly with absolute game ply, including the opening: `tau(abs_ply) = 0.15 + 0.85 * 2^(-abs_ply / 12)`. Early moves explore more; later moves favor the strongest continuation. Only when sampling the played move, exclude individual actions whose raw visit probability is `< 0.02`; this is a per-action threshold, not removal of a cumulative 2% tail. The policy training target retains the top 16 actions from the unpruned MCTS root visit distribution and renormalizes their probabilities.
+
+Value training uses three probabilities: win, draw and loss. The search bootstrap, a value target derived from search rather than an observed game outcome, is constructed so they sum to one and `P(win) - P(loss)` equals the scalar search value exactly. Completed games blend that estimate with the observed outcome; unfinished games retain the bootstrap. Every sample's training weight is `1.0`. The latest three round pools train the next network; every pool and checkpoint is preserved on disk.
+
+**Reinforcement-learning targets (`mcts_trainer.py`).** Here `q_att` is an attacker-perspective MCTS value, not CPU centipawn units. Set `q = clip(q_att, -1, 1)`, `d = min(0.14 * exp(-(q/0.55)^2), 1-abs(q))`, `w = (1-d+q)/2`, and `l = (1-d-q)/2`. Blend `[w,d,l]` with the one-hot outcome and normalize, using `lam=0.0` unfinished, `0.40` draw, and `clip(0.55 + 0.30*ply_frac, 0.55, 0.85)` decisive. Loss is `WDL_CE + 0.85 * sparse_soft_policy_CE` on the top-16 visit targets, with uniform `sw=1.0` and no old teacher KL/anchor. Use batch 512, AdamW `weight_decay=2e-4`, gradient-norm clip `2.0` and the round schedule below. A device-local `torch.Generator`, seeded with `train_seed = seed_base * 1000 + 17 * round + 7`, controls both permutations and random D4 augmentation.
+
+**Why `--cpu-weights` is still required.** GPU self-play generation in `mcts_selfplay.py` does not use trained CPU evaluator weights. Stage 3's 120-ms arenas and 60-s 5-finalist finals instantiate the production dual-engine player, matching `Team01.py` for the three-ply Mate Guard, four-ply tri-state Blunder Guard, throughput routing and CPU failover. These evaluators therefore need Stage 1's selected CPU weights. Fixed 120-ms arena players require GPU activation at startup and inherit runtime failover; full-clock finals use production routing.
+
+Round 0 (`--inaugural-round=0`), the exact Stage 2 pretrained weights supplied by `--gen0-weights`, establishes the inaugural self-anchor champion. Every round from round 1 onward challenges the current champion, starting with R1 versus Champ_R0. Challenges use the same 100-game, 120-ms and 55% / 52.5% promotion/protection/failure rules described for Stage 1. Training continues from each candidate independently of arena promotion. Early stopping requires four accumulated failures since the last promotion (with protected challenges leaving the failure counter unchanged) and at least round 12, with cap 40. Final selection uses the same up-to-five-finalist rule as Stage 1: final champion plus the top four post-champion challengers ranked directly by descending arena score `(pct, elo, round)` against that champion. Only if the round ceiling stops before four post-champion challenges complete, distinct earlier records fill remaining slots by anchored cumulative Elo, then round, descending. Round 0 remains the initial champion and uses its baseline record if it retains the crown, appearing exactly once. The uncapped official 60.0-second round-robin saves finalists, standings and matches under `final_official_60s_round_robin` in `stage3_results.json`.
+
+### Game-length and scoring conventions
+
+| Use | Limit and unfinished-game treatment |
+|---|---|
+| Stage 1 self-play, Stage 2a distillation, Stage 3 self-play | 160 searched plies, excluding opening prefixes; unfinished outcome `2` (Stage 2a termination code `5`) keeps the search bootstrap. |
+| Stage 1 and Stage 3 fast self-anchor arenas | 120 ms per move; 600 continuation-ply safety limit. Unfinished games count as `Tr` and are excluded from `(W + 0.5*D)/(W + D + L)`; “decided games” means `W + D + L`, including official draws. |
+| Stage 1/3 official 5-finalist finals and deployed player | Official 60.0-s cumulative clock per player; uncapped, with no artificial ply limit. |
+
+### Stage 4 — deployment and isolated verification
+
+Run `stage4_export.py` with both selected checkpoints. Convolution plus Batch Normalization folding combines the normalization layer's fixed evaluation-time scale and offset into the convolution weights and bias. This is algebraically exact in real arithmetic and avoids an extra inference operation; floating-point evaluation remains subject to rounding. The exporter detects GPU capabilities before enabling half precision (FP16) or TensorFloat-32 (TF32), faster arithmetic formats on supported hardware. CUDA Graphs capture repeated GPU operations for low-overhead replay; exported startup verifies CUDA Graph parity against eager fused-network evaluation before use, with the ordinary execution path available if capture fails.
+
+A root three-ply forced-mate check catches immediate tactical wins before MCTS. After MCTS, a four-ply tri-state blunder guard distinguishes a proven forced loss, a safely checked candidate, and an unresolved search, so uncertainty is not mistaken for a proof. Routing uses measured throughput with `R_min=2100.0` and `S_abs_min=1500.0`: the GPU must satisfy both the CPU-relative threshold and an absolute simulation-rate floor. A monitored move (`>= 64 sims` and `>= 0.15s`) is slow when `R < 0.80 * R_min` (`< 1680.0` at defaults) or `S < 0.80 * S_abs_min` (`< 1200.0 sims/s` at defaults). A healthy qualifying move resets the slow-move streak to zero; two consecutive qualifying slow moves trigger hot failover to CPU PVS-NNUE. Shorter moves are skipped to avoid timer-jitter false triggers. `torch.set_num_threads(1)` prevents PyTorch CPU helper threads from competing with search and timing.
+
+**Tournament move choice.** Evaluation and deployment use zero Dirichlet noise, zero temperature sampling and zero 2% tail sampling. They choose the deterministic lexicographic maximum `(visits, mean Q, prior)`, with the three-ply Mate Guard and four-ply tri-state Blunder Guard able to override the choice.
+
+**Cumulative clock and recovery.** The deployed engine starts with `56.5s` internally, reserving `3.5s` against the official `60.0s` clock. Each move deducts elapsed time as `max(0.0, remaining_budget - elapsed)`; the budget never replenishes within a game. Soft and hard per-move allocations limit ordinary search. An emergency pre-root check uses measured GPU batch latency and finalization reserve to skip root inference when it cannot fit. At `remaining_budget <= 0.02s`, the engine returns a legal move (or an immediate win) with zero GPU evaluations; above that threshold, emergency depth-1 CPU search receives a bounded positive deadline. An unexpected GPU exception releases GPU resources, deducts the entire failed attempt plus cleanup time, and retries CPU PVS within the remaining clock. Both detected new games and explicit `_reset_game_state` clear `low_perf_streak = 0`. The 120-ms arenas and full-clock evaluation harness configure their test budgets explicitly; the `56.5s` default describes deployment.
+
+The two companions are exact, un-nested byte-for-byte copies of the supplied `--weights` ResNet checkpoint and `--cpu-weights` CPU evaluator checkpoint. Stage 4 verifies byte and full SHA-256 parity directly against those inputs, without reading earlier stages' JSON. After all five gates pass, Stage 4 atomically installs the three player/weight artifacts together with `stage4_audit.json` in one rollback-protected installation pass, with rollback on catchable replacement exceptions. By default, `--out-json` is `outputs/stage4/stage4_audit.json`. Runtime loading uses `allow_pickle=False` without hardcoded checkpoint hashes. ResNet archives enforce exact keys, real floating finite parameter/stat tensors, and integer `num_batches_tracked` counters of shape `()` or `(1,)`, matching both PyTorch `state_dict()` and `TablutResNet.export_fp16_npz()` seamlessly. PVS archives enforce the allowed Stage 1 key set (rejecting unexpected extra keys), real numeric weight and string metadata dtypes, exact tensor shapes, and finite numeric values. Any compatible Stage 1 / Stage 3 checkpoint can be loaded directly for comparison. Lookup uses the player's `__file__` directory and filename stem, so startup works from any working directory. Rename all three together, for example to `Team05.py`, `Team05_MCTS_ResNet_weights.npz`, and `Team05_PVS_NNUE_weights.npz`.
+
+Stage 1 and Stage 3 record 16-hex-character SHA-256 prefixes for checkpoint tracking and resume; Stage 3 CPU-routing provenance records a full 64-character SHA-256. Stage 2a, Stage 2b, and Stage 4 record full 64-character SHA-256 digests.
+
+Inside `train/outputs/`, each weight file lives strictly under the stage that produced it. Stage 3 reads Stage 1's selected CPU checkpoint directly from `outputs/stage1/` without duplicating it. The two deployment copies live beside the exported player outside that training output tree. Generation and round numbers use two digits, such as `gen01` and `r01`.
+
+The exporter parses the Python abstract syntax tree (AST), a structural representation of code, to remove the training-only board helper `apply_move`; the packed search move routine remains. Five gates run in isolated temporary directories and processes, independent of training imports:
+
+1. **Gate 1 — source compliance:** AST import whitelist, zero forbidden APIs or assertions, and isolated `-O` import.
+2. **Gate 2 — artifact integrity:** standalone CPU/ResNet initialization, exact companion archive byte and full SHA-256 parity directly against the supplied `--weights` and `--cpu-weights` inputs (`allow_pickle=False`), and exact loaded CPU and ResNet tensor parity. SHA-256 digests are recorded in `outputs/stage4/stage4_audit.json`; runtime loaders validate archive readability, schema, shapes and finiteness without hardcoded checkpoint hashes.
+3. **Gate 3 — GPU legality and clocks:** uncapped standard-start games at `60.0s`, `2.5s` and `0.6s`, requiring zero faults/overruns under external official legality and cumulative-clock checks.
+4. **Gate 4 — routing and CPU fallback:** synthetic fixtures with `CPU_nps=1e6` check fast GPU routing at `S=3200` versus weak-GPU fallback at `S=32`; slow moves at `S=100` versus healthy moves at `S=4096` exercise two consecutive qualifying slow moves for hot failover and healthy-move streak reset, followed by a pure-CPU (`CUDA_VISIBLE_DEVICES=""`) uncapped `60.0s` game with zero faults/overruns.
+5. **Gate 5 — GPU versus its own CPU:** two standard-start games plus eight paired two-ply-opening games at `60.0s`, uncapped, requiring zero faults and zero clock overruns; there is no fixed GPU win-rate threshold.
+
+Successful export verification writes `outputs/stage4/stage4_audit.json` with hashes and gate evidence. GPU gates require CUDA hardware; the CPU-only path remains supported for playing matches.
+
+### Key training and inference hyperparameters
+
+Key settings: Stage 1 uses 3,200 games/gen. MCTS uses `c_puct=1.75`, `fpu_red=0.22`, `batch=32`.
+Throughput is `R = S / (CPU_nps / 1e6)`. See the Stage 4 monitoring/failover thresholds above.
+Stage 2 uses AdamW `lr=1.5e-3`, `wd=2e-4`, `pol_weight=0.65`.
+Stage 3 LR/epoch pairs are: rounds 1/2/3: 2.5e-4/10, 1.5e-4/8, 8e-5/6;
+rounds 4–5: 5e-5/6; 6: 3e-5/6; 7–8: 2e-5/6; 9–10: 1.5e-5/6;
+11–12: 1.2e-5/6; 13–16: 1e-5/6; later: 8e-6/6. Cosine decay ends at 15% of each round's LR.
+Stage 2 (`stage2_train_resnet.py:51-55`) uses a WDL outcome blend of `0.0` for unfinished games, `0.35` for draws, and `clip(0.50 + 0.35 * ply_frac, 0.50, 0.85)` for decisive games.
+Stage 3 (`mcts_trainer.py:96`) uses a WDL outcome blend of `0.0` for unfinished games, `0.40` for draws, and `clip(0.55 + 0.30 * ply_frac, 0.55, 0.85)` for decisive games.
+
+
+## 4. Exact official Python 3.12 environment: `jc4004_eval`
+
+Use the organizer's UTF-16 `requirements.txt`. From the directory containing that file, create and activate the environment and install **all three** CUDA 12.1 PyTorch wheels explicitly:
+
+```bash
+conda create -n jc4004_eval python=3.12 -y
+conda activate jc4004_eval
+python -m pip install torch==2.5.1+cu121 torchvision==0.20.1+cu121 torchaudio==2.5.1+cu121 --index-url https://download.pytorch.org/whl/cu121
+```
+
+The following Python block has exactly three lines. It decodes the supplied file as UTF-16 and installs the other 48 pinned packages while excluding the three PyTorch entries, preserving their `+cu121` builds. Run it in the same activated environment:
+
+```bash
+python - <<'PY'
+from pathlib import Path; import re, subprocess, sys
+lines = Path("requirements.txt").read_text(encoding="utf-16").splitlines()
+subprocess.check_call([sys.executable, "-m", "pip", "install", *[s.strip() for s in lines if s.strip() and not s.lstrip().startswith("#") and re.split(r"[=<>!~\s]", s.strip(), maxsplit=1)[0].lower() not in {"torch", "torchvision", "torchaudio"}]])
+PY
+python -m pip check
+```
+
+Use this environment's Python for every training and audit command. CUDA is NVIDIA's GPU execution platform. A CUDA-capable GPU is needed for neural-network training and GPU verification. The official rules file must be inside `train/`, in its parent directory, or in its grandparent directory; the modules find the first matching location. No repository installation is necessary.
+
+## 5. End-to-end reproduction and local matches
+
+This runbook supports the University of Aberdeen JC4004 submission. Complete each step before starting the next. If Stage 1 is already running, monitor that process; do not launch another writer into its output directory.
+
+### Compact one-shot summary
+
+Activate `jc4004_eval`, then enter `train/`. These commands use relative output paths. Keep the whole `outputs/` tree when moving the folder; stage results identify checkpoints by paths relative to their own stage directory. Rerunning Stage 1 or Stage 3 validates saved checkpoints and resumes. No command uses a bundled historical model.
+
+The compact commands use `>>` to create logs on a first run and safely append on restarts; the Step-by-Step Runbook below shows explicit `>` for a fresh start and `>>` for resuming/restarting.
+
+```bash
+(set -euo pipefail
+# Stage 1: train and select the CPU checkpoint.
+mkdir -p outputs/stage1 outputs/stage2 outputs/stage3 outputs/stage4
+CUDA_VISIBLE_DEVICES="" python -O -B -u stage1_train_pvs.py --out-dir outputs/stage1 >> outputs/stage1/stage1.log 2>&1
+CPU=$(python -B -c 'import json; print("outputs/stage1/" + json.load(open("outputs/stage1/stage1_results.json"))["selected_weights"])')
+
+# Stage 2a: produce both the flat table and complete game archive.
+CUDA_VISIBLE_DEVICES="" python -O -B -u stage2_distill.py --weights "$CPU" --out-dir outputs/stage2 >> outputs/stage2/stage2_distill.log 2>&1
+
+# Stage 2b: learn the policy and win/draw/loss network.
+CUDA_VISIBLE_DEVICES=0 python -O -B -u stage2_train_resnet.py --data-npz outputs/stage2/stage2_policy_dataset.npz --out-dir outputs/stage2 >> outputs/stage2/stage2_resnet.log 2>&1
+
+# Stage 3: round 0 is exactly the pretrained checkpoint above.
+CUDA_VISIBLE_DEVICES=0 python -O -B -u stage3_train_mcts.py --gen0-weights outputs/stage2/stage2_MCTS_ResNet_weights_pretrained.npz --cpu-weights "$CPU" --out-dir outputs/stage3 >> outputs/stage3/stage3.log 2>&1
+RESNET=$(python -B -c 'import json; print("outputs/stage3/" + json.load(open("outputs/stage3/stage3_results.json"))["selected_weights"])')
+
+# Stage 4: export adjacent player/weights and run all five gates.
+CUDA_VISIBLE_DEVICES=0 python -O -B -u stage4_export.py --weights "$RESNET" --cpu-weights "$CPU" --out-dir outputs/stage4 --out-py ../Team01.py >> outputs/stage4/stage4.log 2>&1
+)
+```
+
+<a id="stage-contracts"></a>
+### Stage resume and input/output contracts
+
+Paths are relative to `train/`. The shell variables `$CPU` and `$RESNET` come from completed selection JSON files. Weight ownership stays with the stage that produced each checkpoint.
+
+| Step | Hardware needed | Inputs | Outputs | Resume behavior | Handoff variable/file |
+|---|---|---|---|---|---|
+| Stage 1 | CPU only | Handcrafted generation 0; no prior weights | `outputs/stage1/`: results, generation checkpoints and pools | Automatic committed-generation resume; regenerate uncommitted generation | `$CPU` from `stage1_results.json` |
+| Stage 2a | CPU only | `$CPU` | `outputs/stage2/`: flat dataset, CSR archive, metadata | Single pass; restart from beginning | `stage2_policy_dataset.npz` |
+| Stage 2b | One CUDA GPU | Flat dataset | `outputs/stage2/`: pretrained weights and results | Single pass; restart from beginning | `stage2_MCTS_ResNet_weights_pretrained.npz` |
+| Stage 3 | One CUDA GPU and CPU search | Pretrained weights and `$CPU` | `outputs/stage3/`: results, round checkpoints and pools | Automatic committed-round resume; reuse validated saved round pool | `$RESNET` from `stage3_results.json` |
+| Stage 4 | One CUDA GPU and CPU verification | `$RESNET` and `$CPU` | Three adjacent deployment files and `outputs/stage4/stage4_audit.json` | Single pass; rebuild and repeat all gates | `../Team01.py` and both companion archives |
+
+<a id="step-by-step-runbook"></a>
+### Step-by-Step Runbook
+
+**Working directory and environment — before every step.** Open a terminal at the repository root (`Bifrost-RL/`), then run:
+
+```bash
+conda activate jc4004_eval
+cd train
+mkdir -p outputs/stage1 outputs/stage2 outputs/stage3 outputs/stage4
+```
+
+If already inside `train/`, activate the environment and stay there instead of repeating the relative `cd`. All commands below run from this same `train/` directory. Run the monitoring command in a second terminal in that directory. `Ctrl+C` stops `tail` without stopping training. The training commands run in the foreground; wait for a successful exit. `-u` makes Python log output unbuffered.
+
+**GPU selection.** The CPU steps explicitly hide CUDA with `CUDA_VISIBLE_DEVICES=""`. GPU steps use `CUDA_VISIBLE_DEVICES=0`: replace `0` with a free physical GPU index. The selected GPU appears as device 0 inside that process. Check the machine and the activated environment before a GPU step:
+
+```bash
+nvidia-smi
+CUDA_VISIBLE_DEVICES=0 python -B -c 'import torch; print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0))'
+```
+
+**Log rule.** `>` starts a fresh log, overwriting any previous log. Use `>>` on continuation or restart to append and preserve earlier evidence. Saved results control checkpoint resume; the log does not. Never run two instances of a stage against the same output directory.
+
+#### 5.1. Stage 1 — CPU self-play and selection
+
+1. **Working directory and environment:** run the shared setup above; remain in `train/`.
+2. **Hardware and GPU selection:** CPU only. Optional supported flags: `--n-workers` (default 16, self-play and 120-ms arena) and `--fc-workers` (default 8, full-clock matches). Add them before the redirection if adjusting CPU concurrency.
+3. **Fresh-start command:**
+
+```bash
+CUDA_VISIBLE_DEVICES="" python -O -B -u stage1_train_pvs.py --out-dir outputs/stage1 > outputs/stage1/stage1.log 2>&1
+```
+
+4. **Monitor live progress:**
+
+```bash
+tail -f outputs/stage1/stage1.log
+```
+
+5. **Resume or restart after interruption:** Automatic checkpoint resume needs no `--resume` flag. Re-running the same command detects `stage1_results.json`, verifies every committed checkpoint's 16-hex-character SHA-256 prefix and provenance, skips completed generations, and continues from the last committed generation. It checks pool source-weight SHA-256 references and validates the latest three replay pools needed for training against their metadata, provenance and array contracts. These are source-weight hashes, not separate SHA-256 hashes of entire pool archives. If interrupted mid-generation, the uncommitted generation is regenerated, including self-play, training and challenge. After verifying a converged run, training is skipped and the final is run immediately. An interrupted final 5-finalist round-robin reruns cleanly rather than resuming individual games. Preserve the log with this exact append command:
+
+```bash
+CUDA_VISIBLE_DEVICES="" python -O -B -u stage1_train_pvs.py --out-dir outputs/stage1 >> outputs/stage1/stage1.log 2>&1
+```
+
+6. **Verify completion and extract the handoff:** Look for `Stage-1 PVS-NNUE FROM SCRATCH COMPLETE`. Expect `outputs/stage1/stage1_results.json`, `stage1_PVS_NNUE_weights_gen0_handcrafted.npz`, `stage1_PVS_NNUE_weights_gen{gen:02d}.npz` and `stage1_PVS_NNUE_pool_gen{gen:02d}.npz` under `outputs/stage1/`. After final selection, extract, print and check the handoff:
+
+```bash
+CPU=$(python -B -c 'import json; print("outputs/stage1/" + json.load(open("outputs/stage1/stage1_results.json"))["selected_weights"])')
+printf '%s\n' "$CPU"
+test -f "$CPU"
+```
+
+#### 5.2. Stage 2a — teacher dataset generation
+
+1. **Working directory and environment:** run the shared setup above; remain in `train/`.
+2. **Hardware and GPU selection:** CPU only. Optional supported `--n-workers` defaults to 16; this script has no `--fc-workers` option. In a new shell, reconstruct `$CPU` using the Stage 1 extraction block.
+3. **Fresh-start command:**
+
+```bash
+CUDA_VISIBLE_DEVICES="" python -O -B -u stage2_distill.py --weights "$CPU" --out-dir outputs/stage2 > outputs/stage2/stage2_distill.log 2>&1
+```
+
+4. **Monitor live progress:**
+
+```bash
+tail -f outputs/stage2/stage2_distill.log
+```
+
+5. **Resume or restart after interruption:** Single pass: there is no mid-stage resume. Re-run the same command from the beginning. Atomic temporary-file writes provide clean replacement of completed output files. Wait for the whole stage to finish before using its outputs. Preserve the log with this exact append command:
+
+```bash
+CUDA_VISIBLE_DEVICES="" python -O -B -u stage2_distill.py --weights "$CPU" --out-dir outputs/stage2 >> outputs/stage2/stage2_distill.log 2>&1
+```
+
+6. **Verify completion and extract the handoff:** Look for `LOSSLESS ARCHIVE READY`. All three files must be produced: `outputs/stage2/stage2_policy_dataset.npz`, `outputs/stage2/stage2_policy_dataset_games_lossless.npz`, and `outputs/stage2/stage2_distill_meta.json`. The flat dataset is the Stage 2b input; retain the complete CSR archive for replay.
+
+#### 5.3. Stage 2b — supervised ResNet pretraining
+
+1. **Working directory and environment:** run the shared setup above; remain in `train/`.
+2. **Hardware and GPU selection:** One selected CUDA GPU. Neither `--n-workers` nor `--fc-workers` is supported.
+3. **Fresh-start command:**
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python -O -B -u stage2_train_resnet.py --data-npz outputs/stage2/stage2_policy_dataset.npz --out-dir outputs/stage2 > outputs/stage2/stage2_resnet.log 2>&1
+```
+
+4. **Monitor live progress:**
+
+```bash
+tail -f outputs/stage2/stage2_resnet.log
+```
+
+5. **Resume or restart after interruption:** Single pass: there is no mid-epoch or mid-stage resume. Re-run the same command from the beginning. Weights and results use atomic temporary-file replacement. A file left from an interrupted or earlier invocation does not by itself establish completion of this invocation. Preserve the log with this exact append command:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python -O -B -u stage2_train_resnet.py --data-npz outputs/stage2/stage2_policy_dataset.npz --out-dir outputs/stage2 >> outputs/stage2/stage2_resnet.log 2>&1
+```
+
+6. **Verify completion and extract the handoff:** Look for the final `COMPLETE in` line containing `best=` and `sha256=`. Expect `outputs/stage2/stage2_MCTS_ResNet_weights_pretrained.npz` and `outputs/stage2/stage2_MCTS_ResNet_results.json`. The pretrained file is passed directly to Stage 3 as round 0.
+
+#### 5.4. Stage 3 — GPU self-play and selection
+
+1. **Working directory and environment:** run the shared setup above; remain in `train/`.
+2. **Hardware and GPU selection:** One selected CUDA GPU plus CPU search. Neither `--n-workers` nor `--fc-workers` is supported. In a new shell, reconstruct `$CPU` using the Stage 1 extraction block. Stage 3 defaults `NUMBA_NUM_THREADS` to `min(8, max(1, cpu_count // 2))` to avoid OpenMP barrier contention on shared multi-core hosts without TBB; override it via the `NUMBA_NUM_THREADS` environment variable within the host CPU count.
+3. **Fresh-start command:**
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python -O -B -u stage3_train_mcts.py --gen0-weights outputs/stage2/stage2_MCTS_ResNet_weights_pretrained.npz --cpu-weights "$CPU" --out-dir outputs/stage3 > outputs/stage3/stage3.log 2>&1
+```
+
+4. **Monitor live progress:**
+
+```bash
+tail -f outputs/stage3/stage3.log
+```
+
+5. **Resume or restart after interruption:** Automatic checkpoint resume needs no `--resume` flag. Re-running the same command detects `stage3_results.json`, verifies every committed checkpoint and pretrained input using 16-hex-character SHA-256 prefixes, and CPU routing provenance using a full 64-character SHA-256, skips completed rounds, and continues. Required replay pools are validated against metadata, source-weight SHA-256 references and array contracts; the script does not compute separate whole-pool archive hashes. If interrupted mid-round, it reuses a validated saved round pool if already written; otherwise self-play runs again. Training and any uncommitted challenge rerun from the preceding committed checkpoint. After verifying a converged run, training is skipped and the final is run immediately. An interrupted final 5-finalist round-robin reruns cleanly. Preserve the log with this exact append command:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python -O -B -u stage3_train_mcts.py --gen0-weights outputs/stage2/stage2_MCTS_ResNet_weights_pretrained.npz --cpu-weights "$CPU" --out-dir outputs/stage3 >> outputs/stage3/stage3.log 2>&1
+```
+
+6. **Verify completion and extract the handoff:** Look for `ARENA COMPLETE` with `CHAMPION=`. Expect `outputs/stage3/stage3_results.json`, `stage3_MCTS_ResNet_weights_r{rnd:02d}.npz` and `stage3_MCTS_ResNet_pool_r{rnd:02d}.npz` under `outputs/stage3/`. After final selection, extract, print and check the handoff:
+
+```bash
+RESNET=$(python -B -c 'import json; print("outputs/stage3/" + json.load(open("outputs/stage3/stage3_results.json"))["selected_weights"])')
+printf '%s\n' "$RESNET"
+test -f "$RESNET"
+```
+
+#### 5.5. Stage 4 — export and five verification gates
+
+1. **Working directory and environment:** run the shared setup above; remain in `train/`.
+2. **Hardware and GPU selection:** One selected CUDA GPU for GPU gates, plus CPU verification. Neither `--n-workers` nor `--fc-workers` is supported. In a new shell, reconstruct both `$CPU` and `$RESNET` using the extraction blocks above.
+3. **Fresh-start command:**
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python -O -B -u stage4_export.py --weights "$RESNET" --cpu-weights "$CPU" --out-dir outputs/stage4 --out-py ../Team01.py > outputs/stage4/stage4.log 2>&1
+```
+
+4. **Monitor live progress:**
+
+```bash
+tail -f outputs/stage4/stage4.log
+```
+
+5. **Resume or restart after interruption:** Single pass: there is no mid-gate resume. Re-run the same command from the beginning to rebuild all three deployment files and repeat all gates. Temporary-file staging and fsync prepare all four outputs before a single installation pass atomically replaces each file, with rollback on catchable replacement exceptions. If hard-killed mid-update, rerunning cleanly repairs the three exported files and audit report. Wait for the new successful audit before delivery. Preserve the log with this exact append command:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python -O -B -u stage4_export.py --weights "$RESNET" --cpu-weights "$CPU" --out-dir outputs/stage4 --out-py ../Team01.py >> outputs/stage4/stage4.log 2>&1
+```
+
+6. **Verify completion and extract the handoff:** The required success line is `ALL 5 GATES PASSED: ../Team01.py`. Expect `../Team01.py`, `../Team01_MCTS_ResNet_weights.npz`, `../Team01_PVS_NNUE_weights.npz`, and `outputs/stage4/stage4_audit.json`. Keep the three deployment files adjacent; the audit supplies hashes and gate evidence.
+
+#### Relocate or rename the submission and resume
+
+Stop the running process before moving files. Move or rename the **entire `Bifrost-RL/` folder together**, preserving `train/outputs/` and every stage's results, checkpoints and replay pools. Keep all relative paths intact, including references to adjacent stages. At the destination, ensure the official `Tablut.py` remains in one of the three supported locations. Activate `jc4004_eval`, enter the relocated submission's `train/`, reconstruct `$CPU` (and `$RESNET` when required) with the extraction blocks, then re-run the appropriate command with `>>`. Saved artifact paths resolve relative to their results directory, so the enclosing folder's new name or absolute path does not invalidate checkpoint hashes. Retain the same inputs and training settings. Do not move only one stage folder or discard older pools.
+
+<a id="local-matches-and-packaging"></a>
+### Local matches and packaging
+
+Local matches below invoke the unmodified official `Tablut` class directly; its demonstration main block hardcodes example players, so running that file alone would not select the exported player. These zero-edit commands find the official rules in any of the three supported locations. Run from `train/` after export. Each runs two games with sides exchanged. Initialization happens before `play`, matching the untimed initialization requirement.
+
+GPU-visible mode uses automatic throughput routing; a sufficiently fast visible GPU activates ResNet-MCTS:
+
+```bash
+python -O -B - <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path("..").resolve()))
+rules = next(p for p in (Path("."), Path(".."), Path("../..")) if (p / "Tablut.py").is_file())
+sys.path.insert(0, str(rules.resolve()))
+from Tablut import Tablut
+from Team01 import Player
+Tablut().play(Player(), Player(force_cpu=True))
+Tablut().play(Player(force_cpu=True), Player())
+PY
+```
+
+Pure CPU mode hides CUDA, so zero-argument `Player()` automatically selects PVS-NNUE. You can also pass `Player(force_cpu=True)` explicitly:
+
+```bash
+CUDA_VISIBLE_DEVICES="" python -O -B - <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path("..").resolve()))
+rules = next(p for p in (Path("."), Path(".."), Path("../..")) if (p / "Tablut.py").is_file())
+sys.path.insert(0, str(rules.resolve()))
+from Tablut import Tablut
+from Team01 import Player
+Tablut().play(Player(), Player())
+Tablut().play(Player(), Player())
+PY
+```
+
+For an optional interactive human-vs-AI match against `Team00`, also place the organizer's `Team00.py` in `train/`, its parent (`..`), or its grandparent (`../..`), and keep terminal stdin open:
+`PYTHONPATH=.:..:../.. python -O -B -c 'from Tablut import Tablut; from Team01 import Player; from Team00 import Player as Human; Tablut().play(Player(), Human())'`
+
+
+To package the training directory, run the exact zip command from a parent directory that contains `train/`. From the current `train/` directory, the subshell below creates a temporary staging parent inside the submission directory, places the zip at `train.zip`, and removes the staging copy:
+
+```bash
+(
+    set -euo pipefail
+    cd ..
+    trap 'rm -rf .train_package' EXIT
+    rm -rf train.zip .train_package
+    mkdir -p .train_package
+    cp -a train .train_package/train
+    if (cd .train_package && zip -r ../train.zip train/) && unzip -tq train.zip; then
+        :
+    else
+        status=$?
+        rm -f train.zip
+        exit "$status"
+    fi
+)
+```
+
+Removing any previous `train.zip` and `.train_package` first prevents retaining deleted files or nesting a second `train/` directory after an interrupted run. The core packaging command is `zip -r ../train.zip train/`. Include the training sources and desired reproduction artifacts; prepare the final report with the actual completed experiment and audit results before uploading.
+
+
+## 6. Troubleshooting and common pitfalls
+
+| Symptom or pitfall | Concrete remedy |
+|---|---|
+| Slow Stage 3 self-play with high CPU and low GPU utilization after overriding `NUMBA_NUM_THREADS` too high on a shared host without TBB | Unset it to use the built-in `min(8, max(1, cpu_count // 2))` default, or set it within free physical cores and <= host CPU count; self-play results are mathematically unchanged. |
+| `Tablut.py` not found or `from Tablut import Tablut` fails | Keep the unmodified official file in `train/`, its parent, or its grandparent. Run stage commands from `train/`. For the ten-line replay snippet, use `PYTHONPATH=.:..:../..` to import the rules automatically from all three supported locations (`train/`, `..`, and `../..`). The local match blocks discover all three supported locations. |
+| UTF-16 `requirements.txt` decoding error | Use Section 4's exact UTF-16 decoding/install block from the directory containing the organizer's file. Activate `jc4004_eval` and retain the three explicit CUDA PyTorch wheel pins. |
+| CUDA not visible or GPU index 0 busy | Run `nvidia-smi`, select a free physical index, and replace `CUDA_VISIBLE_DEVICES=0` accordingly. Run the PyTorch visibility check in the activated environment. Empty visibility intentionally hides CUDA for Stages 1 and 2a; Stages 2b, 3 and full Stage 4 verification need CUDA. |
+| Resuming with `>` erases earlier log output | Use `>>`, as in each continuation command. Logs append; saved JSON and artifacts determine resume behavior. |
+| Resume fails after moving only one stage folder | Restore the entire enclosing submission and `outputs/` tree, including adjacent-stage inputs, JSON, checkpoints and pools. Follow the relocation instructions and reconstruct shell variables at the new path. |
+| Renamed `Team01.py` cannot find companion weights | Rename both companion `.npz` files to the same new player stem and keep all three adjacent; use the `Team05` example in Section 3. Lookup follows `__file__`, not the shell working directory. |
+| `Team01.pdf` versus `Report01.pdf` upload naming | They refer to the same final report. Use the name required by the specific submission destination; the upload instructions and PDF specification differ. Check that destination before upload. |
+| A weight file exists but no completion marker appears | Check the process exit status and the stage-specific success line above. A checkpoint or older export alone does not establish completed selection or verification. Continue Stages 1/3, or restart the single-pass step as documented. |

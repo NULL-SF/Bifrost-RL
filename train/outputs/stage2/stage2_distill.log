@@ -1,0 +1,24 @@
+=== STAGE 2 DISTILLATION (v2 ZERO-COLLISION UHO + LOSSLESS ARCHIVE): DEPTH-8 (cap=280,000, rep=0) (16,000 GAMES, 16 CORES, weights=outputs/stage1/stage1_PVS_NNUE_weights_gen13.npz) ===
+[PASS] D4_POLICY_BIJECTION_TEST: 1296 orth moves x 8 sym = 0 errors | 500 real Tablut boards legal+plane equivariance = 0.000000 diff!
+  [Opening Schedule Built in 27.38s] {"total_games": 16000, "n_std": 1, "n_ply1": 10, "n_ply2": 550, "n_prefix_block": 561, "n_ply3_uho": 3859, "n_ply4_uho": 11580, "n_uho_block": 15439, "uho_window_cp": 300.0, "ref_ply3_att_cp": -613.0, "ref_ply4_att_cp": 81.0, "ply3_attempts": 20090, "ply3_fallback_out_win": 0, "ply4_attempts": 23202, "ply4_evals": 22310, "ply4_in_win_rate": 0.519, "elapsed_sec": 27.38, "uho_sampler_version": "uho_zero_collision_v2", "seed": 810000, "include_prefix": true, "ply3_frac": 0.25, "prefix_count": 561, "uho_ply3_count": 3859, "uho_ply4_count": 11580, "window_cp": 300.0, "out_of_window_fallbacks": 0, "unique_open_states": 16000, "family_counts": {"0": {"prefix": 58, "ply3": 386, "ply4": 1158, "total": 1602}, "1": {"prefix": 58, "ply3": 386, "ply4": 1158, "total": 1602}, "2": {"prefix": 57, "ply3": 386, "ply4": 1158, "total": 1601}, "3": {"prefix": 56, "ply3": 386, "ply4": 1158, "total": 1600}, "4": {"prefix": 51, "ply3": 386, "ply4": 1158, "total": 1595}, "5": {"prefix": 51, "ply3": 386, "ply4": 1158, "total": 1595}, "6": {"prefix": 58, "ply3": 386, "ply4": 1158, "total": 1602}, "7": {"prefix": 58, "ply3": 386, "ply4": 1158, "total": 1602}, "8": {"prefix": 56, "ply3": 386, "ply4": 1158, "total": 1600}, "9": {"prefix": 57, "ply3": 385, "ply4": 1158, "total": 1600}}, "max_ply3_delta_cp": 300.0, "max_ply4_delta_cp": 300.0, "schedule_sha256": "212af53f4e3132bd3b92ee470b50e6eeb75ab24c21f75a8be366adc88c9708a3"}
+  [ 8/128] games= 1000/16000 (A=298, D=475, Dr=209, Tr=18) | raw_pos=39,528 | 2098.6s
+  [16/128] games= 2000/16000 (A=430, D=1182, Dr=361, Tr=27) | raw_pos=75,818 | 2098.6s
+  [24/128] games= 3000/16000 (A=519, D=1999, Dr=451, Tr=31) | raw_pos=110,462 | 3208.7s
+  [32/128] games= 4000/16000 (A=636, D=2719, Dr=605, Tr=40) | raw_pos=147,261 | 3421.8s
+  [40/128] games= 5000/16000 (A=885, D=3235, Dr=830, Tr=50) | raw_pos=185,518 | 4573.6s
+  [48/128] games= 6000/16000 (A=1233, D=3567, Dr=1132, Tr=68) | raw_pos=225,761 | 4785.3s
+  [56/128] games= 7000/16000 (A=1605, D=3889, Dr=1422, Tr=84) | raw_pos=266,328 | 5594.7s
+  [64/128] games= 8000/16000 (A=2007, D=4191, Dr=1699, Tr=103) | raw_pos=307,403 | 6140.9s
+  [72/128] games= 9000/16000 (A=2450, D=4458, Dr=1965, Tr=127) | raw_pos=349,905 | 6902.7s
+  [80/128] games=10000/16000 (A=2939, D=4729, Dr=2193, Tr=139) | raw_pos=388,394 | 7236.2s
+  [88/128] games=11000/16000 (A=3349, D=5036, Dr=2464, Tr=151) | raw_pos=427,663 | 8067.9s
+  [96/128] games=12000/16000 (A=3753, D=5333, Dr=2746, Tr=168) | raw_pos=468,976 | 8706.7s
+  [104/128] games=13000/16000 (A=4182, D=5590, Dr=3037, Tr=191) | raw_pos=511,816 | 9493.0s
+  [112/128] games=14000/16000 (A=4597, D=5851, Dr=3342, Tr=210) | raw_pos=553,528 | 9923.5s
+  [120/128] games=15000/16000 (A=5024, D=6119, Dr=3625, Tr=232) | raw_pos=596,110 | 10637.9s
+  [128/128] games=16000/16000 (A=5408, D=6440, Dr=3906, Tr=246) | raw_pos=636,271 | 11032.1s
+
+=== STAGE 2 CLEAN DATASET + LOSSLESS ARCHIVE READY ===
+  Flat dataset : /home/kemove/ci/submission_Team01/train/outputs/stage2/stage2_policy_dataset.npz | raw=636,271 -> unique=632,145 (prefix=23,870, uho=608,275)
+  Lossless CSR : /home/kemove/ci/submission_Team01/train/outputs/stage2/stage2_policy_dataset_games_lossless.npz | games=16,000 | total_moves=801,117
+  Elapsed      : 11036.8s | Tr=246

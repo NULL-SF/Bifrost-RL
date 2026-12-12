@@ -1,0 +1,28 @@
+{
+  "data_npz": "stage2_policy_dataset.npz",
+  "data_sha256": "1b8100780ee49f59643fb6968c83a4088f4bcf57b023a0ec0b8c65d20fe8700e",
+  "epochs": 50,
+  "params": 3161539,
+  "npz_bytes": 6398146,
+  "weights_sha256": "e989ca7c8c2475763d58e677bb054a2199c7ad499281b49824785da818e1c3e5",
+  "train_pos": 568915,
+  "val_pos": 63230,
+  "d4_classes": 630293,
+  "d4_val_overlap": 0,
+  "sample_weighting": "uniform_unbiased_1.0",
+  "best_metrics": {
+    "epoch": 44,
+    "val_bce": 0.41281,
+    "sign_acc": 85.53,
+    "pol_ce": 1.5984,
+    "top1": 49.34,
+    "top3": 77.5,
+    "top5": 86.97
+  },
+  "fp16_reload_diff": {
+    "policy": 0.081902,
+    "value": 0.003795
+  },
+  "weights_path": "stage2_MCTS_ResNet_weights_pretrained.npz",
+  "elapsed_sec": 697.3
+}
